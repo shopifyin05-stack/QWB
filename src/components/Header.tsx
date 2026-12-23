@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import QwbLogo from './QwbLogo';
 import { COPY, Language, WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../data/qwbData';
 
 interface HeaderProps {
@@ -38,11 +39,7 @@ const Header: React.FC<HeaderProps> = ({ lang, onToggleLang }) => {
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Brand */}
           <a href="#top" className="shrink-0" aria-label="QWB Question Bank Home">
-            <img
-              src="/qwb-logo.png"
-              alt="QWB Question Bank"
-              className="h-8 sm:h-9 w-auto object-contain"
-            />
+            <QwbLogo variant="dark" size="md" />
           </a>
 
           {/* Primary Navigation */}

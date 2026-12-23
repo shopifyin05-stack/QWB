@@ -1,4 +1,5 @@
 import React from 'react';
+import QwbLogo from './QwbLogo';
 import { Language, WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../data/qwbData';
 
 interface FooterProps {
@@ -12,8 +13,8 @@ const Footer: React.FC<FooterProps> = ({ lang, onOpenSampleModal }) => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
           <div className="md:col-span-5">
-            <div className="inline-flex bg-white rounded px-2.5 py-1.5 mb-3">
-              <img src="/qwb-logo.png" alt="QWB Question Bank" className="h-7 w-auto object-contain" />
+            <div className="mb-4">
+              <QwbLogo variant="light" size="md" />
             </div>
             <p className="text-xs text-white/70 leading-relaxed max-w-xs mb-3">
               {lang === 'hinglish'

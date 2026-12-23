@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X, Printer } from 'lucide-react';
+import QwbLogo from './QwbLogo';
 import { Language, SAMPLE_QUESTIONS } from '../data/qwbData';
 
 interface SamplePdfModalProps {
@@ -91,7 +92,7 @@ const SamplePdfModal: React.FC<SamplePdfModalProps> = ({
         <div className="overflow-y-auto p-5 sm:p-8 bg-surface-muted space-y-6">
           <div className="bg-white border border-line p-6 sm:p-8">
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-brand">
-              <img src="/qwb-logo.png" alt="QWB Question Bank" className="h-8 w-auto object-contain" />
+              <QwbLogo variant="dark" size="sm" />
               <div className="text-right font-mono text-[11px] text-ink-muted">
                 <div>FREE SAMPLE EDITION</div>
                 <div className="text-ink font-semibold">2016–2025 PYQ PATTERN</div>
