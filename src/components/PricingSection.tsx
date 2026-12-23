@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Check, FileText, ShieldCheck, ArrowRight, Eye } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import {
   BankPackage,
-  COPY,
   EXAM_SUBJECTS,
   ExamType,
   Language,
@@ -26,7 +25,6 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   onSelectPackage,
   onOpenSampleModal,
 }) => {
-  const t = COPY[lang].pricing;
   const subjects = EXAM_SUBJECTS[exam];
   const [singleSubject, setSingleSubject] = useState<SubjectId>(subjects[0]);
 
@@ -39,195 +37,160 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   const plans = PACKAGES[exam];
 
   return (
-    <section id="pricing" className="py-14 sm:py-20 bg-paper">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="inline-block font-mono text-xs font-semibold uppercase tracking-widest text-ambermark mb-2.5">
-            {t.eyebrow}
-          </span>
-          <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-navy mb-3">
-            {t.title}
-          </h2>
-          <p className="text-sm sm:text-base text-ink-muted leading-relaxed mb-6">
-            {t.subtitle}
-          </p>
+    <section id="pricing" className="bg-white border-b border-line py-16 sm:py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-2">
+              {lang === 'hinglish'
+                ? 'Simple one-time pricing'
+                : 'Simple, one-time pricing'}
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              {lang === 'hinglish'
+                ? 'Koi subscription ya auto-debit nahi. Ek subject try karna ho ya full PCB/PCM bundle lena ho — choose below.'
+                : 'No subscriptions or hidden fees. Start with a single subject or unlock the complete exam bank.'}
+            </p>
+          </div>
 
-          {/* Exam Toggle */}
-          <div
-            role="group"
-            aria-label="Choose exam packages"
-            className="inline-flex p-1 rounded-full bg-white border border-paper-line shadow-sm"
-          >
+          <div className="inline-flex border border-line-strong rounded-md bg-white overflow-hidden self-start text-xs font-semibold">
             <button
               type="button"
-              onClick={() => onExamChange('neet')}
               aria-pressed={exam === 'neet'}
-              className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${
-                exam === 'neet' ? 'bg-navy text-white shadow-sm' : 'text-ink-muted hover:text-navy'
+              onClick={() => onExamChange('neet')}
+              className={`px-3.5 py-2 transition-colors ${
+                exam === 'neet' ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              NEET UG (PCB)
+              NEET UG
             </button>
             <button
               type="button"
-              onClick={() => onExamChange('jee')}
               aria-pressed={exam === 'jee'}
-              className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${
-                exam === 'jee' ? 'bg-navy text-white shadow-sm' : 'text-ink-muted hover:text-navy'
+              onClick={() => onExamChange('jee')}
+              className={`px-3.5 py-2 border-l border-line-strong transition-colors ${
+                exam === 'jee' ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              JEE Main &amp; Adv (PCM)
+              JEE Main &amp; Adv
             </button>
           </div>
         </div>
 
-        {/* Pricing Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+        {/* 3 Clean Flat Columns */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           {plans.map((pkg) => {
-            const isHighlighted = Boolean(pkg.highlight);
+            const isPopular = Boolean(pkg.highlight);
             return (
               <div
                 key={`${exam}-${pkg.id}`}
-                className={`relative rounded-2xl flex flex-col overflow-hidden transition-shadow ${
-                  isHighlighted
-                    ? 'bg-white border-2 border-navy shadow-sheet lg:-translate-y-2'
-                    : 'bg-white border border-paper-line shadow-card'
+                className={`flex flex-col rounded-lg bg-white p-6 sm:p-7 ${
+                  isPopular ? 'border-2 border-brand' : 'border border-line-strong'
                 }`}
               >
-                {pkg.badge && (
-                  <div
-                    className={`px-4 py-1.5 text-center text-[11px] font-bold uppercase tracking-wider ${
-                      isHighlighted
-                        ? 'bg-navy text-white'
-                        : 'bg-verified-soft text-verified-dark border-b border-teal-200'
-                    }`}
-                  >
-                    {pkg.badge[lang]}
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <h3 className="font-display text-lg font-bold text-ink">
+                    {pkg.title[lang]}
+                  </h3>
+                  {isPopular && (
+                    <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand bg-brand-soft px-2 py-0.5 rounded">
+                      Popular
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs text-ink-muted mb-5">{pkg.subtitle[lang]}</p>
+
+                <div className="pb-5 mb-5 border-b border-line">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-display text-3xl sm:text-4xl font-bold text-ink tabular-nums">
+                      ₹{pkg.price}
+                    </span>
+                    {pkg.originalPrice && (
+                      <span className="text-sm text-ink-muted line-through tabular-nums">
+                        ₹{pkg.originalPrice}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-ink-muted mt-1 font-mono tabular-nums">
+                    {pkg.pagesLabel} · {pkg.questionsLabel} · One-time
+                  </div>
+                </div>
+
+                {pkg.id === 'single' && (
+                  <div className="mb-5">
+                    <span className="block text-xs font-semibold text-ink mb-2">
+                      {lang === 'hinglish' ? 'Subject select karo:' : 'Select subject:'}
+                    </span>
+                    <div className="inline-flex border border-line-strong rounded-md overflow-hidden text-xs font-medium w-full">
+                      {subjects.map((subId, i) => {
+                        const active = singleSubject === subId;
+                        return (
+                          <button
+                            key={subId}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setSingleSubject(subId)}
+                            className={`flex-1 py-2 transition-colors ${
+                              i > 0 ? 'border-l border-line-strong' : ''
+                            } ${
+                              active
+                                ? 'bg-brand text-white font-semibold'
+                                : 'bg-white text-ink-secondary hover:text-ink'
+                            }`}
+                          >
+                            {SUBJECT_META[subId].short}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
-                <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                  <div className="mb-4">
-                    <h3 className="font-display text-lg sm:text-xl font-extrabold text-navy mb-1">
-                      {pkg.title[lang]}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-ink-muted">{pkg.subtitle[lang]}</p>
-                  </div>
+                <ul className="space-y-2.5 mb-7 flex-1 text-[13px] text-ink-secondary leading-snug">
+                  {pkg.features[lang].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5">
+                      <Check
+                        className="w-4 h-4 text-accent-green shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                  {/* Price Block */}
-                  <div className="pb-5 mb-5 border-b border-paper-line">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-display text-4xl font-extrabold text-navy tabular-nums">
-                        ₹{pkg.price}
-                      </span>
-                      {pkg.originalPrice && (
-                        <span className="text-sm text-ink-subtle line-through tabular-nums">
-                          ₹{pkg.originalPrice}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs font-medium text-verified-dark mt-1">{t.oneTime}</p>
-
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold bg-paper-warm border border-paper-line text-navy px-2.5 py-1 rounded-lg">
-                        <FileText className="w-3 h-3" aria-hidden="true" />
-                        {pkg.pagesLabel}
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold bg-paper-warm border border-paper-line text-navy px-2.5 py-1 rounded-lg">
-                        {pkg.questionsLabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Subject Selector for Single Pack */}
-                  {pkg.id === 'single' && (
-                    <div className="mb-5">
-                      <span className="block text-xs font-semibold text-navy mb-2">
-                        {t.selectSubjectLabel}
-                      </span>
-                      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Single subject choice">
-                        {subjects.map((subId) => {
-                          const active = singleSubject === subId;
-                          return (
-                            <button
-                              key={subId}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => setSingleSubject(subId)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                                active
-                                  ? 'bg-navy text-white border-navy'
-                                  : 'bg-paper text-ink-muted border-paper-line hover:text-navy'
-                              }`}
-                            >
-                              {SUBJECT_META[subId].label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Features List */}
-                  <ul className="space-y-2.5 mb-6 flex-1">
-                    {pkg.features[lang].map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-navy leading-snug">
-                        <Check className="w-4 h-4 text-verified shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Best for note */}
-                  <p className="text-[11px] text-ink-subtle font-medium mb-3">
-                    {lang === 'hinglish' ? 'Best for:' : 'Best for:'} {pkg.bestFor[lang]}
-                  </p>
-
-                  {/* Action Buttons */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSelectPackage(pkg, pkg.id === 'single' ? singleSubject : undefined)
-                    }
-                    className={`w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold transition-all active:scale-[0.99] ${
-                      isHighlighted
-                        ? 'bg-navy text-white hover:bg-navy-700 shadow-elevated'
-                        : 'bg-paper-warm text-navy border border-navy/20 hover:bg-navy hover:text-white'
-                    }`}
-                  >
-                    <span>{t.buyBtn}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectPackage(pkg, pkg.id === 'single' ? singleSubject : undefined)
+                  }
+                  className={`w-full py-2.5 px-4 rounded-md text-sm font-semibold transition-colors ${
+                    isPopular
+                      ? 'bg-brand text-white hover:bg-brand-hover'
+                      : 'border border-brand text-brand hover:bg-brand hover:text-white'
+                  }`}
+                >
+                  {lang === 'hinglish'
+                    ? `Order PDF — ₹${pkg.price}`
+                    : `Order PDF — ₹${pkg.price}`}
+                </button>
               </div>
             );
           })}
         </div>
 
-        {/* Transparent Payment & Risk-Reversal Bar */}
-        <div className="mt-8 bg-white border border-paper-line rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-verified shrink-0" aria-hidden="true" />
-            <span className="text-xs sm:text-sm font-semibold text-navy">{t.safeLine}</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {['UPI', 'GPay', 'PhonePe', 'Paytm', 'Debit/Credit'].map((method) => (
-              <span
-                key={method}
-                className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-paper-warm border border-paper-line text-ink-muted"
-              >
-                {method}
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={onOpenSampleModal}
-              className="inline-flex items-center gap-1 text-xs font-bold text-verified-dark hover:underline underline-offset-4 ml-1"
-            >
-              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-              {t.sampleBtn}
-            </button>
-          </div>
+        {/* Single Calm Payment Footnote */}
+        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-muted">
+          <p>
+            One-time payment via UPI, GPay, PhonePe, Paytm or Cards · Delivered via link &amp; WhatsApp within 5 minutes.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenSampleModal}
+            className="font-semibold text-brand hover:underline underline-offset-4 self-start sm:self-auto"
+          >
+            {lang === 'hinglish' ? 'Not sure? Read free sample first →' : 'Not sure? Read free sample first →'}
+          </button>
         </div>
       </div>
     </section>

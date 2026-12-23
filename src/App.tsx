@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import TrustStrip from './components/TrustStrip';
-import Methodology from './components/Methodology';
 import TopicExplorer from './components/TopicExplorer';
 import SamplePdfPreview from './components/SamplePdfPreview';
-import ParentsGuide from './components/ParentsGuide';
+import TrustAndParents from './components/TrustAndParents';
 import PricingSection from './components/PricingSection';
 import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
@@ -32,7 +30,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-paper text-navy flex flex-col">
+    <div className="min-h-screen bg-white text-ink flex flex-col">
       <Header lang={lang} onToggleLang={setLang} />
 
       <main id="main-content" className="flex-1">
@@ -43,10 +41,6 @@ function App() {
           onOpenSampleModal={() => setSampleOpen(true)}
         />
 
-        <TrustStrip lang={lang} />
-
-        <Methodology lang={lang} />
-
         <TopicExplorer lang={lang} exam={exam} onExamChange={setExam} />
 
         <SamplePdfPreview
@@ -54,7 +48,7 @@ function App() {
           onOpenSampleModal={() => setSampleOpen(true)}
         />
 
-        <ParentsGuide lang={lang} />
+        <TrustAndParents lang={lang} />
 
         <PricingSection
           lang={lang}

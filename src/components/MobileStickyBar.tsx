@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, ArrowRight } from 'lucide-react';
 import { Language } from '../data/qwbData';
 
 interface MobileStickyBarProps {
@@ -11,7 +10,7 @@ const MobileStickyBar: React.FC<MobileStickyBarProps> = ({ lang, onOpenSampleMod
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 420);
+    const onScroll = () => setVisible(window.scrollY > 380);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -21,24 +20,22 @@ const MobileStickyBar: React.FC<MobileStickyBarProps> = ({ lang, onOpenSampleMod
 
   return (
     <div
-      className="fixed bottom-0 inset-x-0 z-30 sm:hidden bg-white/95 backdrop-blur-md border-t border-paper-line shadow-[0_-6px_24px_rgba(13,37,55,0.08)] px-3 pt-2.5 safe-pb"
+      className="fixed bottom-0 inset-x-0 z-30 sm:hidden bg-white border-t border-line px-4 pt-2.5 safe-pb"
       aria-label="Quick actions"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={onOpenSampleModal}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-navy/20 bg-paper text-navy text-xs font-bold"
+          className="flex-1 py-2.5 px-3 rounded-md border border-line-strong text-ink text-xs font-semibold"
         >
-          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{lang === 'hinglish' ? 'Free Sample' : 'Free Sample'}</span>
+          {lang === 'hinglish' ? 'Sample PDF' : 'Sample PDF'}
         </button>
         <a
           href="#pricing"
-          className="flex-[1.3] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-navy text-white text-xs font-bold"
+          className="flex-[1.3] text-center py-2.5 px-3 rounded-md bg-brand text-white text-xs font-semibold"
         >
-          <span>{lang === 'hinglish' ? 'Get PDF — ₹149+' : 'Get PDF — ₹149+'}</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          {lang === 'hinglish' ? 'Buy PDF — ₹149+' : 'Buy PDF — ₹149+'}
         </a>
       </div>
     </div>

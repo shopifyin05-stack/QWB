@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
-import {
-  CheckCircle2,
-  AlertTriangle,
-  Eye,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
-  Printer,
-} from 'lucide-react';
-import { COPY, Language, SAMPLE_QUESTIONS, SUBJECT_META } from '../data/qwbData';
+import { Printer } from 'lucide-react';
+import { Language, SAMPLE_QUESTIONS } from '../data/qwbData';
 
 interface SamplePdfPreviewProps {
   lang: Language;
@@ -16,159 +8,165 @@ interface SamplePdfPreviewProps {
 }
 
 const SamplePdfPreview: React.FC<SamplePdfPreviewProps> = ({ lang, onOpenSampleModal }) => {
-  const t = COPY[lang].sample;
-  const [expandedId, setExpandedId] = useState<string>('neet-bio-1');
+  const [selectedId, setSelectedId] = useState<string>(SAMPLE_QUESTIONS[0].id);
+  const [showSolution, setShowSolution] = useState<boolean>(true);
+
+  const active = SAMPLE_QUESTIONS.find((q) => q.id === selectedId) || SAMPLE_QUESTIONS[0];
+  const activeIdx = SAMPLE_QUESTIONS.findIndex((q) => q.id === active.id);
 
   return (
-    <section id="sample-preview" className="py-14 sm:py-20 bg-paper-warm/60 border-y border-paper-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <span className="inline-block font-mono text-xs font-semibold uppercase tracking-widest text-verified-dark mb-2.5">
-              {t.eyebrow}
-            </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-navy mb-3">
-              {t.title}
+    <section id="sample-preview" className="bg-white border-b border-line py-16 sm:py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-2">
+              {lang === 'hinglish'
+                ? 'Pehle actual question & solution dekho — free'
+                : 'Inspect the actual PDF quality before buying'}
             </h2>
-            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-              {t.subtitle}
+            <p className="text-sm text-ink-secondary">
+              {lang === 'hinglish'
+                ? 'Kisi bhi sample question pe click karo aur step-by-step NCERT-mapped solution check karo.'
+                : 'Select any question on the left to review its formatting, year tags, and worked solution.'}
             </p>
           </div>
+
           <button
             type="button"
             onClick={onOpenSampleModal}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy text-white text-sm font-semibold shadow-card hover:bg-navy-700 transition-colors shrink-0 self-start lg:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-line-strong text-xs sm:text-sm font-semibold text-ink hover:bg-surface-muted transition-colors self-start"
           >
-            <Printer className="w-4 h-4" aria-hidden="true" />
-            <span>{t.openModalBtn}</span>
+            <Printer className="w-4 h-4 text-ink-secondary" aria-hidden="true" />
+            <span>{lang === 'hinglish' ? 'Print / Save Full Sample' : 'Print / Save Sample PDF'}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {SAMPLE_QUESTIONS.map((item, idx) => {
-            const isOpen = expandedId === item.id;
-            const meta = SUBJECT_META[item.subject];
-            return (
-              <article
-                key={item.id}
-                className="bg-white border border-paper-line rounded-2xl shadow-card overflow-hidden flex flex-col"
-              >
-                <div className="p-5 sm:p-6 flex-1">
-                  {/* Top Metadata */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${meta.badgeClass}`}
-                    >
-                      {item.subjectLabel}
+        {/* Classic Two-Pane Document Viewer */}
+        <div className="border border-line-strong rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-white">
+          {/* Left Question Rail */}
+          <div
+            role="tablist"
+            aria-label="Sample questions"
+            className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-line bg-surface-muted/60 divide-y divide-line"
+          >
+            {SAMPLE_QUESTIONS.map((q, idx) => {
+              const isSelected = q.id === active.id;
+              return (
+                <button
+                  key={q.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    setSelectedId(q.id);
+                    setShowSolution(true);
+                  }}
+                  className={`w-full text-left px-4 sm:px-5 py-4 transition-colors block border-l-2 ${
+                    isSelected
+                      ? 'bg-white border-l-brand'
+                      : 'border-l-transparent hover:bg-white/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">
+                      0{idx + 1} · {q.exam.toUpperCase()}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-ambermark">
-                      {item.repeatRate}
+                    <span className="font-mono text-[11px] text-accent-crimson tabular-nums">
+                      {q.repeatRate.replace('Asked in ', '')}
                     </span>
                   </div>
-
-                  {/* Year tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-3.5">
-                    {item.yearTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-paper-warm text-ink-muted border border-paper-line"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                  <div className={`text-sm font-semibold leading-snug ${isSelected ? 'text-ink' : 'text-ink-secondary'}`}>
+                    {q.chapter}
                   </div>
+                  <div className="text-xs text-ink-muted mt-0.5 truncate">
+                    {q.subjectLabel}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-                  {/* Question Stem */}
-                  <p className="text-sm sm:text-[15px] font-semibold text-navy leading-relaxed mb-4">
-                    <span className="font-mono text-ink-subtle mr-2">0{idx + 1}.</span>
-                    {item.question}
-                  </p>
+          {/* Right Reading Pane */}
+          <div role="tabpanel" className="lg:col-span-8 p-6 sm:p-8 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
+              <div className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">
+                {active.subjectLabel}
+              </div>
+              <div className="font-mono text-[11px] text-ink-muted">
+                {active.yearTags.join(' · ')}
+              </div>
+            </div>
 
-                  {/* Options */}
-                  <ul className="space-y-2 mb-4">
-                    {item.options.map((opt) => {
-                      const correct = isOpen && opt.key === item.correctKey;
-                      return (
-                        <li
-                          key={opt.key}
-                          className={`flex items-start gap-2.5 px-3 py-2 rounded-xl border text-xs sm:text-sm transition-colors ${
-                            correct
-                              ? 'bg-verified-soft border-verified text-verified-dark font-semibold'
-                              : 'bg-paper border-paper-line text-ink-muted'
-                          }`}
-                        >
-                          <span className="font-mono font-bold shrink-0">({opt.key})</span>
-                          <span className="flex-1">{opt.text}</span>
-                          {correct && (
-                            <CheckCircle2
-                              className="w-4 h-4 text-verified shrink-0 mt-0.5"
-                              aria-label="Correct option"
-                            />
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+            <p className="text-[15px] sm:text-base font-medium text-ink leading-relaxed mb-5">
+              <span className="font-mono font-semibold text-ink-muted mr-2">
+                Q{activeIdx + 1}.
+              </span>
+              {active.question}
+            </p>
 
-                  {/* Solution Drawer */}
-                  {isOpen && (
-                    <div className="rounded-xl border border-teal-200 bg-verified-soft/60 p-4 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-verified-dark">
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                          {lang === 'hinglish'
-                            ? `Verified Solution (Option ${item.correctKey})`
-                            : `Verified Solution (Option ${item.correctKey})`}
-                        </span>
-                        <span className="font-mono text-[10px] text-ink-subtle">
-                          {item.difficulty}
-                        </span>
-                      </div>
-
-                      <ol className="space-y-1.5 text-xs sm:text-[13px] text-navy leading-relaxed list-decimal list-inside">
-                        {item.steps[lang].map((step, sIdx) => (
-                          <li key={sIdx}>{step}</li>
-                        ))}
-                      </ol>
-
-                      <div className="flex items-start gap-2 p-2.5 rounded-lg bg-ambermark-soft border border-amber-200 text-xs text-amber-900">
-                        <AlertTriangle
-                          className="w-4 h-4 text-ambermark shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <p>{item.trapWarning[lang]}</p>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 font-mono text-[11px] text-verified-dark pt-1">
-                        <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{item.ncertRef}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer Toggle */}
-                <div className="px-5 py-3 bg-paper border-t border-paper-line">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpandedId(isOpen ? '' : item.id)}
-                    className="w-full inline-flex items-center justify-between text-xs sm:text-sm font-bold text-navy hover:text-verified-dark transition-colors"
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 text-sm">
+              {active.options.map((opt) => {
+                const isCorrect = showSolution && opt.key === active.correctKey;
+                return (
+                  <li
+                    key={opt.key}
+                    className={`px-3.5 py-2.5 rounded-md border transition-colors ${
+                      isCorrect
+                        ? 'bg-accent-greenSoft border-accent-green/40 text-accent-green font-semibold'
+                        : 'bg-surface border-line text-ink-secondary'
+                    }`}
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                      {isOpen ? t.hideBtn : t.revealBtn}
-                    </span>
-                    {isOpen ? (
-                      <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                    )}
-                  </button>
+                    <span className="font-mono text-xs font-semibold mr-2">({opt.key})</span>
+                    {opt.text}
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Solution Toggle Bar */}
+            <div className="flex items-center justify-between mb-3">
+              <button
+                type="button"
+                aria-expanded={showSolution}
+                onClick={() => setShowSolution((v) => !v)}
+                className="text-xs font-semibold text-brand hover:underline underline-offset-4"
+              >
+                {showSolution
+                  ? lang === 'hinglish'
+                    ? 'Hide worked solution'
+                    : 'Hide worked solution'
+                  : lang === 'hinglish'
+                  ? 'Show worked solution'
+                  : 'Show worked solution'}
+              </button>
+              <span className="font-mono text-[11px] text-ink-muted">
+                Difficulty: {active.difficulty}
+              </span>
+            </div>
+
+            {showSolution && (
+              <div className="border-t border-line pt-5 space-y-4">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-accent-green mb-2">
+                    Verified Solution — Option ({active.correctKey})
+                  </div>
+                  <ol className="space-y-1.5 text-sm text-ink-secondary leading-relaxed list-decimal list-inside">
+                    {active.steps[lang].map((step, sIdx) => (
+                      <li key={sIdx}>{step}</li>
+                    ))}
+                  </ol>
                 </div>
-              </article>
-            );
-          })}
+
+                <div className="pl-3.5 border-l-2 border-accent-crimson/60 text-xs sm:text-[13px] text-ink-secondary leading-relaxed">
+                  {active.trapWarning[lang]}
+                </div>
+
+                <div className="font-mono text-[11px] text-ink-muted pt-1">
+                  Source: {active.ncertRef}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDownRight, BarChart3 } from 'lucide-react';
 import {
-  COPY,
   EXAM_SUBJECTS,
   ExamType,
   HIGH_YIELD_TOPICS,
@@ -17,7 +15,6 @@ interface TopicExplorerProps {
 }
 
 const TopicExplorer: React.FC<TopicExplorerProps> = ({ lang, exam, onExamChange }) => {
-  const t = COPY[lang].explorer;
   const subjects = EXAM_SUBJECTS[exam];
   const [activeSubject, setActiveSubject] = useState<SubjectId>(subjects[0]);
 
@@ -29,154 +26,127 @@ const TopicExplorer: React.FC<TopicExplorerProps> = ({ lang, exam, onExamChange 
 
   const currentSubject = subjects.includes(activeSubject) ? activeSubject : subjects[0];
   const rows = HIGH_YIELD_TOPICS[exam][currentSubject] || [];
-  const meta = SUBJECT_META[currentSubject];
 
   return (
-    <section id="top-chapters" className="py-14 sm:py-20 bg-white border-t border-paper-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-verified-dark mb-2.5">
-              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-              {t.eyebrow}
-            </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-navy mb-3">
-              {t.title}
+    <section id="topic-index" className="bg-surface-muted border-b border-line py-16 sm:py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Heading + Exam Toggle */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-2">
+              {lang === 'hinglish'
+                ? 'Top repeating chapters (2016–2025 index)'
+                : 'Most repeated chapters (2016–2025 index)'}
             </h2>
-            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-              {t.subtitle}
+            <p className="text-sm text-ink-secondary">
+              {lang === 'hinglish'
+                ? 'Har PDF isi priority order mein arranged hai — taaki high-weightage chapters pehle cover hon.'
+                : 'Every PDF follows this exact priority order so high-yield chapters are revised first.'}
             </p>
           </div>
 
-          {/* Exam Switcher */}
-          <div
-            role="group"
-            aria-label="Filter high-yield chapters by exam"
-            className="inline-flex p-1 rounded-xl bg-paper-warm border border-paper-line self-start"
-          >
+          <div className="inline-flex border border-line-strong rounded-md bg-white overflow-hidden self-start text-xs font-semibold">
             <button
               type="button"
-              onClick={() => onExamChange('neet')}
               aria-pressed={exam === 'neet'}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                exam === 'neet' ? 'bg-navy text-white shadow-sm' : 'text-ink-muted hover:text-navy'
+              onClick={() => onExamChange('neet')}
+              className={`px-3.5 py-2 transition-colors ${
+                exam === 'neet' ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              NEET (PCB)
+              NEET
             </button>
             <button
               type="button"
-              onClick={() => onExamChange('jee')}
               aria-pressed={exam === 'jee'}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                exam === 'jee' ? 'bg-navy text-white shadow-sm' : 'text-ink-muted hover:text-navy'
+              onClick={() => onExamChange('jee')}
+              className={`px-3.5 py-2 border-l border-line-strong transition-colors ${
+                exam === 'jee' ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              JEE (PCM)
+              JEE
             </button>
           </div>
         </div>
 
-        {/* Subject Tabs Card */}
-        <div className="bg-paper border border-paper-line rounded-2xl shadow-card overflow-hidden">
-          {/* Underline Tab Bar (horizontal scroll safe on mobile) */}
+        {/* Open Ledger Table */}
+        <div className="bg-white border border-line rounded-lg overflow-hidden">
           <div
             role="tablist"
-            aria-label={`${exam.toUpperCase()} subjects`}
-            className="flex items-center overflow-x-auto no-scrollbar border-b border-paper-line bg-white px-2 sm:px-4"
+            aria-label={`${exam.toUpperCase()} subject tabs`}
+            className="flex items-center gap-6 px-5 border-b border-line overflow-x-auto no-scrollbar"
           >
             {subjects.map((subId) => {
               const selected = currentSubject === subId;
-              const subMeta = SUBJECT_META[subId];
+              const qSum = (HIGH_YIELD_TOPICS[exam][subId] || []).reduce(
+                (acc, r) => acc + r.pdfQuestions,
+                0
+              );
               return (
                 <button
                   key={subId}
-                  id={`tab-${exam}-${subId}`}
+                  id={`idx-tab-${exam}-${subId}`}
                   role="tab"
                   type="button"
                   aria-selected={selected}
                   onClick={() => setActiveSubject(subId)}
-                  className={`qwb-tab shrink-0 px-4 sm:px-5 py-3.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-                    selected ? 'text-navy' : 'text-ink-muted hover:text-navy'
+                  className={`underline-tab shrink-0 py-3.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+                    selected ? 'text-brand' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {subMeta.label}
-                  <span className="ml-2 font-mono text-[11px] text-ink-subtle tabular-nums">
-                    {(HIGH_YIELD_TOPICS[exam][subId] || []).reduce((acc, r) => acc + r.pdfQuestions, 0)} Qs
+                  {SUBJECT_META[subId].label}
+                  <span className="ml-1.5 font-mono text-xs font-normal text-ink-muted tabular-nums">
+                    {qSum}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Tabpanel Wrapper */}
           <div
             role="tabpanel"
-            aria-labelledby={`tab-${exam}-${currentSubject}`}
+            aria-labelledby={`idx-tab-${exam}-${currentSubject}`}
             className="overflow-x-auto"
           >
             <table className="w-full text-left border-collapse min-w-[640px]">
               <caption className="visually-hidden">
-                High-yield repeating chapters in {exam.toUpperCase()} {meta.label} based on 2016 to 2025 pattern analysis
+                High-yield chapter index for {exam.toUpperCase()} {SUBJECT_META[currentSubject].label}
               </caption>
               <thead>
-                <tr className="border-b border-paper-line bg-paper-warm/70 text-[11px] font-mono font-semibold uppercase tracking-wider text-ink-muted">
-                  <th scope="col" className="py-3.5 px-4 sm:px-6">{t.cols.chapter}</th>
-                  <th scope="col" className="py-3.5 px-4">{t.cols.repeat}</th>
-                  <th scope="col" className="py-3.5 px-4 w-48">{t.cols.weight}</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">{t.cols.qs}</th>
+                <tr className="border-b border-line text-[11px] font-medium uppercase tracking-wider text-ink-muted bg-surface-muted/60">
+                  <th scope="col" className="py-3 px-5">Chapter</th>
+                  <th scope="col" className="py-3 px-4">Appeared</th>
+                  <th scope="col" className="py-3 px-4 w-44">Frequency Score</th>
+                  <th scope="col" className="py-3 px-5 text-right">PDF Qs</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-paper-line bg-white">
+              <tbody className="divide-y divide-line">
                 {rows.map((row) => (
-                  <tr key={row.chapter} className="hover:bg-paper/70 transition-colors">
-                    <th scope="row" className="py-4 px-4 sm:px-6 font-normal align-top">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="font-display font-bold text-sm sm:text-[15px] text-navy">
-                          {row.chapter}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                            row.priority === 'Very High'
-                              ? 'bg-ambermark-soft text-ambermark border-amber-200'
-                              : row.priority === 'High'
-                              ? 'bg-verified-soft text-verified-dark border-teal-200'
-                              : 'bg-navy-50 text-navy border-navy-100'
-                          }`}
-                        >
-                          {row.priority}
-                        </span>
+                  <tr key={row.chapter} className="hover:bg-surface-muted/40 transition-colors">
+                    <th scope="row" className="py-4 px-5 font-normal align-top">
+                      <div className="font-semibold text-sm text-ink">{row.chapter}</div>
+                      <div className="text-xs text-ink-muted mt-0.5">
+                        {row.unit} · {row.avgQuestions} — {row.patternNote[lang]}
                       </div>
-                      <div className="font-mono text-[11px] text-ink-subtle mb-1">
-                        {row.unit} · {row.avgQuestions}
-                      </div>
-                      <p className="text-xs text-ink-muted leading-relaxed max-w-xl">
-                        {row.patternNote[lang]}
-                      </p>
                     </th>
-                    <td className="py-4 px-4 align-top whitespace-nowrap">
-                      <span className="font-mono text-xs font-semibold text-navy bg-paper-warm border border-paper-line px-2.5 py-1 rounded-lg tabular-nums">
-                        {row.repeatCount}
-                      </span>
+                    <td className="py-4 px-4 align-top whitespace-nowrap font-mono text-xs text-ink tabular-nums">
+                      {row.repeatCount}
                     </td>
                     <td className="py-4 px-4 align-top">
                       <div className="flex items-center gap-2.5 mt-1">
-                        <div className="flex-1 h-2 bg-paper-warm rounded-full overflow-hidden border border-paper-line/80">
+                        <div className="flex-1 h-1.5 bg-surface-subtle rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${meta.barClass}`}
+                            className="h-full bg-brand rounded-full"
                             style={{ width: `${row.weightPct}%` }}
                           />
                         </div>
-                        <span className="font-mono text-xs font-semibold text-navy tabular-nums w-9 text-right">
+                        <span className="font-mono text-xs text-ink-secondary tabular-nums w-8 text-right">
                           {row.weightPct}%
                         </span>
                       </div>
                     </td>
-                    <td className="py-4 px-4 sm:px-6 align-top text-right whitespace-nowrap">
-                      <span className="font-display font-extrabold text-sm text-navy tabular-nums">
-                        {row.pdfQuestions}
-                      </span>
-                      <span className="block text-[11px] text-ink-subtle">solved Qs</span>
+                    <td className="py-4 px-5 align-top text-right font-mono text-sm font-semibold text-ink tabular-nums">
+                      {row.pdfQuestions}
                     </td>
                   </tr>
                 ))}
@@ -184,15 +154,10 @@ const TopicExplorer: React.FC<TopicExplorerProps> = ({ lang, exam, onExamChange 
             </table>
           </div>
 
-          {/* Table Footer */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-paper-warm/70 border-t border-paper-line">
-            <p className="text-xs text-ink-muted">{t.note}</p>
-            <a
-              href="#sample-preview"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-navy hover:text-verified-dark transition-colors shrink-0"
-            >
-              <span>{t.cta}</span>
-              <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+          <div className="px-5 py-3 bg-surface-muted/50 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-muted">
+            <span>Indicative chapter trend summary based on 2016–2025 official paper patterns.</span>
+            <a href="#sample-preview" className="font-semibold text-brand hover:underline underline-offset-4">
+              {lang === 'hinglish' ? 'Inspect sample questions →' : 'Inspect sample questions →'}
             </a>
           </div>
         </div>

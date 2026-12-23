@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { MessageCircle, Menu, X, ShieldCheck } from 'lucide-react';
-import { COPY, Language, buildWhatsAppUrl } from '../data/qwbData';
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { COPY, Language, WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../data/qwbData';
 
 interface HeaderProps {
   lang: Language;
@@ -8,22 +8,13 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ lang, onToggleLang }) => {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const t = COPY[lang].nav;
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   const navLinks = [
-    { href: '#how-it-works', label: t.how },
-    { href: '#top-chapters', label: t.topics },
+    { href: '#topic-index', label: t.topics },
     { href: '#sample-preview', label: t.sample },
-    { href: '#parents-guide', label: t.parents },
+    { href: '#how-it-works', label: t.how },
     { href: '#pricing', label: t.pricing },
     { href: '#faq', label: t.faq },
   ];
@@ -35,151 +26,138 @@ const Header: React.FC<HeaderProps> = ({ lang, onToggleLang }) => {
   );
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
-        scrolled
-          ? 'bg-paper/95 backdrop-blur-md border-paper-line shadow-sm'
-          : 'bg-paper/90 backdrop-blur-sm border-transparent'
-      }`}
-    >
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-line">
       <a
         href="#main-content"
-        className="visually-hidden fixed top-2 left-2 z-50 bg-navy text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg"
+        className="visually-hidden fixed top-2 left-2 z-50 bg-brand text-white px-4 py-2 rounded-md text-sm font-medium"
       >
         Skip to main content
       </a>
 
-      {/* Subtle Trust Announcement Strip */}
-      <div className="bg-navy text-white text-[11px] sm:text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
-          <ShieldCheck className="w-3.5 h-3.5 text-teal-300 shrink-0" aria-hidden="true" />
-          <p className="font-medium tracking-wide">
-            {lang === 'hinglish'
-              ? '100% Syllabus-Aligned 10-Year PYQ Analysis · No Paper Leak Claims · Sample Pehle Free Dekho'
-              : '100% Syllabus-Aligned 10-Year PYQ Pattern Bank · Not a Paper Leak · Inspect Free Sample First'}
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-[72px] gap-3">
-          {/* Brand Logo */}
-          <a
-            href="#top"
-            className="flex items-center gap-2.5 shrink-0 rounded-lg focus-visible:outline-offset-4"
-            aria-label="QWB Question Wala Bank — Home"
-          >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 gap-4">
+          {/* Brand */}
+          <a href="#top" className="shrink-0" aria-label="QWB Question Bank Home">
             <img
               src="/qwb-logo.png"
               alt="QWB Question Bank"
-              className="h-9 sm:h-11 w-auto object-contain mix-blend-multiply"
+              className="h-8 sm:h-9 w-auto object-contain"
             />
           </a>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
+          {/* Primary Navigation */}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-ink-muted hover:text-navy transition-colors whitespace-nowrap"
+                className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Language Toggle */}
+          {/* Actions */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <div
               role="group"
-              aria-label="Select language"
-              className="inline-flex items-center p-0.5 rounded-full bg-paper-warm border border-paper-line"
+              aria-label="Language"
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted"
             >
               <button
                 type="button"
                 onClick={() => onToggleLang('hinglish')}
                 aria-pressed={lang === 'hinglish'}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-full transition-colors ${
+                className={`px-1.5 py-1 rounded transition-colors ${
                   lang === 'hinglish'
-                    ? 'bg-navy text-white shadow-sm'
-                    : 'text-ink-muted hover:text-navy'
+                    ? 'text-ink font-semibold underline underline-offset-4 decoration-brand'
+                    : 'hover:text-ink'
                 }`}
               >
                 Hinglish
               </button>
+              <span aria-hidden="true" className="text-line-strong">/</span>
               <button
                 type="button"
                 onClick={() => onToggleLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-full transition-colors ${
+                className={`px-1.5 py-1 rounded transition-colors ${
                   lang === 'en'
-                    ? 'bg-navy text-white shadow-sm'
-                    : 'text-ink-muted hover:text-navy'
+                    ? 'text-ink font-semibold underline underline-offset-4 decoration-brand'
+                    : 'hover:text-ink'
                 }`}
               >
                 EN
               </button>
             </div>
 
-            {/* Desktop WhatsApp Help */}
             <a
               href={helpUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-verified-soft text-verified-dark border border-teal-200 hover:bg-teal-100/70 transition-colors whitespace-nowrap"
+              className="hidden lg:inline-block text-xs font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
             >
-              <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t.help}</span>
+              {WHATSAPP_DISPLAY}
             </a>
 
-            {/* Mobile Menu Trigger */}
+            <a
+              href="#pricing"
+              className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-md bg-brand text-white text-xs font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
+            >
+              {lang === 'hinglish' ? 'Buy PDF' : 'Get PDFs'}
+            </a>
+
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
+              aria-controls="mobile-nav"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-paper-line bg-white text-navy hover:bg-paper-warm transition-colors"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-line text-ink hover:bg-surface-muted transition-colors"
             >
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Dropdown Navigation */}
+      {/* Mobile Menu */}
       {menuOpen && (
         <nav
-          id="mobile-nav-drawer"
+          id="mobile-nav"
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-paper-line bg-paper px-4 py-4 shadow-elevated"
+          className="md:hidden border-t border-line bg-white px-4 py-3"
         >
-          <ul className="space-y-1">
+          <ul className="divide-y divide-line">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-navy hover:bg-paper-warm transition-colors"
+                  className="block py-3 text-sm font-medium text-ink"
                 >
-                  <span>{link.label}</span>
-                  <span className="text-ink-subtle text-xs" aria-hidden="true">→</span>
+                  {link.label}
                 </a>
               </li>
             ))}
           </ul>
-          <div className="mt-3 pt-3 border-t border-paper-line">
+          <div className="pt-3 mt-1 border-t border-line flex flex-col gap-2">
+            <a
+              href="#pricing"
+              onClick={() => setMenuOpen(false)}
+              className="w-full text-center py-2.5 rounded-md bg-brand text-white text-sm font-semibold"
+            >
+              {lang === 'hinglish' ? 'View PDF Plans (₹149+)' : 'View PDF Plans (₹149+)'}
+            </a>
             <a
               href={helpUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-verified text-white hover:bg-verified-dark transition-colors"
+              className="w-full text-center py-2.5 rounded-md border border-line text-ink-secondary text-sm font-medium"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              <span>{t.help} · +91 87979 03378</span>
+              WhatsApp: {WHATSAPP_DISPLAY}
             </a>
           </div>
         </nav>

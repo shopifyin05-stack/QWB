@@ -4,48 +4,35 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: {
+        brand: {
           DEFAULT: '#0D2537',
-          50: '#F1F5F8',
-          100: '#DCE5EC',
-          200: '#B8C9D6',
-          600: '#1D425E',
-          700: '#15344B',
-          800: '#0D2537',
-          900: '#081824',
+          hover: '#163A54',
+          soft: '#F1F5F8',
         },
-        paper: {
-          DEFAULT: '#FAF9F6',
-          warm: '#F4F1EA',
-          card: '#FFFFFF',
-          line: '#E4E0D8',
+        surface: {
+          DEFAULT: '#FFFFFF',
+          muted: '#F6F7F9',
+          subtle: '#EEF0F4',
         },
-        verified: {
-          DEFAULT: '#0F766E',
-          dark: '#0B5A54',
-          light: '#CCFBF1',
-          soft: '#ECFDF5',
-        },
-        ambermark: {
-          DEFAULT: '#C2410C',
-          soft: '#FFF7ED',
-          border: '#FDBA74',
+        line: {
+          DEFAULT: '#E5E7EB',
+          strong: '#D1D5DB',
         },
         ink: {
-          DEFAULT: '#0D2537',
-          muted: '#4A5A6A',
-          subtle: '#64748B',
+          DEFAULT: '#0F172A',
+          secondary: '#475569',
+          muted: '#64748B',
+        },
+        accent: {
+          crimson: '#991B1B',
+          green: '#15803D',
+          greenSoft: '#F0FDF4',
         },
       },
       fontFamily: {
         display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(13, 37, 55, 0.04), 0 8px 24px -12px rgba(13, 37, 55, 0.08)',
-        sheet: '0 1px 3px rgba(13, 37, 55, 0.06), 0 20px 48px -20px rgba(13, 37, 55, 0.16)',
-        elevated: '0 12px 32px -12px rgba(13, 37, 55, 0.18)',
       },
     },
   },

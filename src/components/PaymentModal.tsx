@@ -1,13 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  X,
-  ShieldCheck,
-  MessageCircle,
-  CheckCircle2,
-  FileText,
-  ArrowRight,
-  Lock,
-} from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import {
   BankPackage,
   ExamType,
@@ -51,7 +43,6 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     }
   }, [pkg]);
 
-  // Fallback light-dismiss for Safari
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
@@ -89,7 +80,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     `• Student Name: ${studentName.trim() || 'Not provided'}`,
     `• Class/Batch: ${targetClass}`,
     `• WhatsApp for PDF delivery: +91 ${phone.trim() || 'Same number'}`,
-    `Please share the verified payment link & PDF delivery confirmation.`,
+    `Please share the verified payment link and PDF delivery confirmation.`,
   ].join('\n');
 
   const whatsappOrderUrl = buildWhatsAppUrl(orderMessage);
@@ -106,60 +97,47 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="checkout-dialog-title"
       onClose={onClose}
-      className="w-[min(520px,calc(100dvw-1.5rem))] rounded-2xl bg-white shadow-2xl overflow-hidden"
+      className="w-[min(480px,calc(100dvw-1.5rem))] rounded-lg bg-white border border-line-strong overflow-hidden"
     >
       <div className="flex flex-col max-h-[90dvh]">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 py-4 bg-navy text-white">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line">
           <div>
-            <h1 id="checkout-dialog-title" className="font-display text-base sm:text-lg font-bold leading-snug">
-              {lang === 'hinglish' ? 'Order & Instant PDF Delivery' : 'Complete Your Order'}
+            <h1 id="checkout-dialog-title" className="font-display text-base font-bold text-ink">
+              {lang === 'hinglish' ? 'Order Summary' : 'Complete your order'}
             </h1>
-            <p className="text-[11px] text-navy-100 flex items-center gap-1 mt-0.5">
-              <Lock className="w-3 h-3 text-teal-300" aria-hidden="true" />
-              <span>One-time payment · No auto-debit</span>
-            </p>
+            <p className="text-xs text-ink-muted">One-time payment · No subscription</p>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close checkout dialog"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-8 h-8 rounded hover:bg-surface-muted text-ink-secondary transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
         <div className="overflow-y-auto p-5 space-y-5">
-          {/* Order Summary Card */}
-          <div className="rounded-xl bg-paper border border-paper-line p-4 flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-white border border-paper-line flex items-center justify-center shrink-0">
-                <FileText className="w-4 h-4 text-navy" aria-hidden="true" />
+          {/* Selected Pack Row */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-line">
+            <div>
+              <div className="text-sm font-semibold text-ink">
+                {exam.toUpperCase()} — {pkg.title[lang]}
+                {subjectSuffix}
               </div>
-              <div className="min-w-0">
-                <div className="font-display font-bold text-sm text-navy leading-snug">
-                  {exam.toUpperCase()} — {pkg.title[lang]}
-                  {subjectSuffix}
-                </div>
-                <div className="font-mono text-[11px] text-ink-subtle mt-0.5">
-                  {pkg.pagesLabel} · {pkg.questionsLabel}
-                </div>
+              <div className="font-mono text-[11px] text-ink-muted mt-0.5">
+                {pkg.pagesLabel} · {pkg.questionsLabel}
               </div>
             </div>
-            <div className="text-right shrink-0">
-              <div className="font-display text-xl font-extrabold text-navy tabular-nums">
-                ₹{pkg.price}
-              </div>
-              <div className="text-[10px] font-semibold text-verified-dark">Total</div>
+            <div className="font-display text-xl font-bold text-ink tabular-nums shrink-0">
+              ₹{pkg.price}
             </div>
           </div>
 
           {!submitted ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="qwb-student-name" className="block text-xs font-bold text-navy mb-1">
+                <label htmlFor="qwb-student-name" className="block text-xs font-semibold text-ink mb-1">
                   {lang === 'hinglish' ? 'Student ka naam' : 'Student name'}
                 </label>
                 <input
@@ -169,24 +147,17 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                   required
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  placeholder="e.g. Aarav Sharma"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-paper-line bg-paper text-sm text-navy placeholder:text-ink-subtle/70 focus:bg-white"
+                  placeholder="Aarav Sharma"
+                  className="w-full px-3 py-2 rounded-md border border-line-strong text-sm text-ink placeholder:text-ink-muted/60"
                 />
               </div>
 
               <div>
-                <label htmlFor="qwb-phone" className="block text-xs font-bold text-navy mb-1">
-                  {lang === 'hinglish'
-                    ? 'WhatsApp number (PDF delivery ke liye)'
-                    : 'WhatsApp number (for PDF delivery)'}
+                <label htmlFor="qwb-phone" className="block text-xs font-semibold text-ink mb-1">
+                  {lang === 'hinglish' ? 'WhatsApp number (for PDF delivery)' : 'WhatsApp number (for PDF delivery)'}
                 </label>
-                <p id="qwb-phone-hint" className="text-[11px] text-ink-subtle mb-1.5">
-                  {lang === 'hinglish'
-                    ? 'Isi number pe PDF link bheja jayega — zero spam calls.'
-                    : 'Your PDF download link will be sent here — zero spam.'}
-                </p>
                 <div className="flex">
-                  <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-paper-line bg-paper-warm text-xs font-mono font-semibold text-ink-muted">
+                  <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-line-strong bg-surface-muted text-xs font-mono text-ink-secondary">
                     +91
                   </span>
                   <input
@@ -196,25 +167,24 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                     pattern="[0-9]{10}"
                     maxLength={10}
                     required
-                    aria-describedby="qwb-phone-hint"
                     autoComplete="tel-national"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="10-digit mobile number"
-                    className="flex-1 px-3.5 py-2.5 rounded-r-xl border border-paper-line bg-paper text-sm text-navy placeholder:text-ink-subtle/70 focus:bg-white"
+                    className="flex-1 px-3 py-2 rounded-r-md border border-line-strong text-sm text-ink placeholder:text-ink-muted/60"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="qwb-class" className="block text-xs font-bold text-navy mb-1">
-                  {lang === 'hinglish' ? 'Current class / target' : 'Current class / batch'}
+                <label htmlFor="qwb-class" className="block text-xs font-semibold text-ink mb-1">
+                  {lang === 'hinglish' ? 'Class / Target' : 'Class / Batch'}
                 </label>
                 <select
                   id="qwb-class"
                   value={targetClass}
                   onChange={(e) => setTargetClass(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-paper-line bg-paper text-sm text-navy font-medium focus:bg-white"
+                  className="w-full px-3 py-2 rounded-md border border-line-strong bg-white text-sm text-ink"
                 >
                   <option value="Class 11">Class 11</option>
                   <option value="Class 12">Class 12</option>
@@ -223,60 +193,44 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                 </select>
               </div>
 
-              {/* Honest Verification Explanation */}
-              <div className="flex items-start gap-2.5 rounded-xl bg-verified-soft/80 border border-teal-200 p-3 text-xs text-navy leading-relaxed">
-                <ShieldCheck className="w-4 h-4 text-verified shrink-0 mt-0.5" aria-hidden="true" />
-                <p>
-                  {lang === 'hinglish'
-                    ? `Safe checkout: Click karne par WhatsApp (${WHATSAPP_DISPLAY}) open hoga aapke order summary ke saath — hum verified payment link bhejenge aur confirm hote hi PDF turant deliver karenge.`
-                    : `Verified handoff: Continuing opens WhatsApp (${WHATSAPP_DISPLAY}) with your exact order summary so our team sends the official payment link and delivers your PDF immediately.`}
-                </p>
-              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed bg-surface-muted p-3 rounded-md border border-line">
+                {lang === 'hinglish'
+                  ? `Next step: WhatsApp (${WHATSAPP_DISPLAY}) open hoga aapke order details ke saath. Team official payment link bhejegi aur confirm hote hi PDF turant deliver karegi.`
+                  : `Next step: WhatsApp (${WHATSAPP_DISPLAY}) opens with your order summary. Our team shares the official payment link and delivers the PDF right after confirmation.`}
+              </p>
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-verified text-white text-sm font-bold hover:bg-verified-dark transition-colors shadow-sm"
+                className="w-full py-2.5 px-4 rounded-md bg-brand text-white text-sm font-semibold hover:bg-brand-hover transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>
-                  {lang === 'hinglish'
-                    ? `Confirm & Continue to Pay ₹${pkg.price}`
-                    : `Continue to Verified Payment — ₹${pkg.price}`}
-                </span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                {lang === 'hinglish'
+                  ? `Continue to Pay ₹${pkg.price}`
+                  : `Continue to Pay ₹${pkg.price}`}
               </button>
             </form>
           ) : (
-            <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-verified-soft border border-teal-200 text-verified flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+            <div className="py-4 text-center space-y-4">
+              <div className="w-10 h-10 rounded-full bg-accent-greenSoft border border-accent-green/30 text-accent-green flex items-center justify-center mx-auto">
+                <Check className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-extrabold text-navy mb-1">
-                  {lang === 'hinglish' ? 'Order Summary Ready Hai!' : 'Order Summary Opened!'}
+                <h2 className="font-display text-base font-bold text-ink mb-1">
+                  {lang === 'hinglish' ? 'Order ready hai' : 'Order summary ready'}
                 </h2>
-                <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                <p className="text-xs text-ink-secondary">
                   {lang === 'hinglish'
-                    ? 'Agar WhatsApp automatically nahi khula to neeche button dabao aur message send karo.'
-                    : 'If WhatsApp did not open automatically, tap the button below to send your order summary.'}
+                    ? 'Agar WhatsApp open nahi hua to neeche click karein.'
+                    : 'If WhatsApp did not open automatically, use the button below.'}
                 </p>
               </div>
               <a
                 href={whatsappOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-verified text-white text-sm font-bold hover:bg-verified-dark transition-colors"
+                className="block w-full py-2.5 px-4 rounded-md bg-brand text-white text-sm font-semibold hover:bg-brand-hover transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Open WhatsApp ({WHATSAPP_DISPLAY})</span>
+                Open WhatsApp ({WHATSAPP_DISPLAY})
               </a>
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.close()}
-                className="text-xs font-semibold text-ink-subtle hover:text-navy underline underline-offset-4"
-              >
-                {lang === 'hinglish' ? 'Website par wapas jao' : 'Return to page'}
-              </button>
             </div>
           )}
         </div>

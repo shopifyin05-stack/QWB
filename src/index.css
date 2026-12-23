@@ -5,28 +5,27 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
-    background-color: #FAF9F6;
-    color: #0D2537;
+    scroll-padding-top: 4.75rem;
+    background-color: #FFFFFF;
+    color: #0F172A;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.6;
+    line-height: 1.55;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.02em;
-    line-height: 1.18;
+    letter-spacing: -0.025em;
   }
 
-  :where(a:any-link, button, summary, select, input, textarea):focus-visible {
-    outline: 2.5px solid #0F766E;
+  :where(a:any-link, button, summary, select, input):focus-visible {
+    outline: 2px solid #0D2537;
     outline-offset: 2px;
   }
 }
@@ -35,7 +34,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Visually hidden utility (preserves focus visibility for skip links) */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -48,15 +46,7 @@
   white-space: nowrap !important;
 }
 
-/* Subtle architectural graph-paper texture for hero/methodology */
-.paper-grid {
-  background-image:
-    linear-gradient(to right, rgba(13, 37, 55, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13, 37, 55, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* Native <dialog> modal scroll containment & backdrop (modern best practice) */
+/* Native <dialog> modal scroll containment & backdrop */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -68,78 +58,60 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(8, 24, 36, 0.62);
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Optional subtle entry animation for native dialog */
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: dialog-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Native <details> accordion styling */
-.qwb-accordion details summary {
+/* Minimal hairline accordion */
+.faq-list details summary {
   list-style: none;
   cursor: pointer;
 }
 
-.qwb-accordion details summary::-webkit-details-marker {
+.faq-list details summary::-webkit-details-marker {
   display: none;
 }
 
-.qwb-accordion details .faq-chevron {
-  transition: transform 0.2s ease;
+.faq-list details .faq-plus {
+  transition: transform 0.18s ease;
 }
 
-.qwb-accordion details[open] .faq-chevron {
-  transform: rotate(180deg);
+.faq-list details[open] .faq-plus {
+  transform: rotate(45deg);
 }
 
-.qwb-accordion details::details-content {
+.faq-list details::details-content {
   interpolate-size: allow-keywords;
   overflow: clip;
   contain: layout;
 }
 
-.qwb-accordion details:not([open])::details-content {
+.faq-list details:not([open])::details-content {
   block-size: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .qwb-accordion details::details-content {
-    transition: block-size 0.26s ease, content-visibility 0.26s ease;
+  .faq-list details::details-content {
+    transition: block-size 0.22s ease, content-visibility 0.22s ease;
     transition-behavior: allow-discrete;
   }
 }
 
-/* Tab active underline using border (WCAG 1.4.1 safe, visible in forced colors) */
-.qwb-tab {
+/* Underline tabs (WCAG 1.4.1 safe) */
+.underline-tab {
   position: relative;
 }
 
-.qwb-tab[aria-selected='true']::after {
+.underline-tab[aria-selected='true']::after,
+.underline-tab[aria-pressed='true']::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px 0;
-  border-block-end: 2.5px solid #0D2537;
+  border-block-end: 2px solid #0D2537;
 }
 
-/* Smooth scrolling tab bar without ugly scrollbars */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -148,7 +120,6 @@ dialog::backdrop {
   display: none;
 }
 
-/* Safe-area spacing for mobile sticky bar */
 .safe-pb {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
@@ -175,17 +146,5 @@ dialog::backdrop {
   }
   .no-print {
     display: none !important;
-  }
-}
-
-/* Reduced motion safety */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
