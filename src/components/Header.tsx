@@ -15,7 +15,7 @@ const Header: React.FC<HeaderProps> = ({ lang, onToggleLang }) => {
   const navLinks = [
     { href: '#topic-index', label: t.topics },
     { href: '#sample-preview', label: t.sample },
-    { href: '#how-it-works', label: t.how },
+    { href: '#about', label: t.about },
     { href: '#pricing', label: t.pricing },
     { href: '#faq', label: t.faq },
   ];

@@ -4,18 +4,21 @@ import Hero from './components/Hero';
 import TopicExplorer from './components/TopicExplorer';
 import SamplePdfPreview from './components/SamplePdfPreview';
 import TrustAndParents from './components/TrustAndParents';
+import AboutSection from './components/AboutSection';
 import PricingSection from './components/PricingSection';
 import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
 import SamplePdfModal from './components/SamplePdfModal';
 import PaymentModal from './components/PaymentModal';
-import { BankPackage, ExamType, Language, SubjectId } from './data/qwbData';
+import PolicyModal from './components/PolicyModal';
+import { BankPackage, ExamType, Language, PolicyType, SubjectId } from './data/qwbData';
 
 function App() {
   const [lang, setLang] = useState<Language>('hinglish');
   const [exam, setExam] = useState<ExamType>('neet');
   const [sampleOpen, setSampleOpen] = useState(false);
+  const [activePolicy, setActivePolicy] = useState<PolicyType | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<{
     pkg: BankPackage;
     subject?: SubjectId;
@@ -50,18 +53,28 @@ function App() {
 
         <TrustAndParents lang={lang} />
 
+        <AboutSection lang={lang} />
+
         <PricingSection
           lang={lang}
           exam={exam}
           onExamChange={setExam}
           onSelectPackage={handleSelectPackage}
           onOpenSampleModal={() => setSampleOpen(true)}
+          onOpenPolicy={(policy) => setActivePolicy(policy)}
         />
 
-        <FaqSection lang={lang} />
+        <FaqSection
+          lang={lang}
+          onOpenPolicy={(policy) => setActivePolicy(policy)}
+        />
       </main>
 
-      <Footer lang={lang} onOpenSampleModal={() => setSampleOpen(true)} />
+      <Footer
+        lang={lang}
+        onOpenSampleModal={() => setSampleOpen(true)}
+        onOpenPolicy={(policy) => setActivePolicy(policy)}
+      />
 
       <MobileStickyBar
         lang={lang}
@@ -81,6 +94,13 @@ function App() {
         chosenSubject={selectedOrder?.subject}
         lang={lang}
         onClose={() => setSelectedOrder(null)}
+        onOpenPolicy={(policy) => setActivePolicy(policy)}
+      />
+
+      <PolicyModal
+        activePolicy={activePolicy}
+        onChangePolicy={(policy) => setActivePolicy(policy)}
+        onClose={() => setActivePolicy(null)}
       />
     </div>
   );

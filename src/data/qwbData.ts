@@ -1,9 +1,38 @@
 export type Language = 'hinglish' | 'en';
 export type ExamType = 'neet' | 'jee';
 export type SubjectId = 'physics' | 'chemistry' | 'biology' | 'maths';
+export type PolicyType = 'refund' | 'privacy' | 'terms';
 
 export const WHATSAPP_NUMBER = '8797903378';
 export const WHATSAPP_DISPLAY = '+91 87979 03378';
+
+/**
+ * Editable owner & verification details.
+ * Replace the bracketed placeholders with your real details before running ads.
+ */
+export const BUSINESS_INFO = {
+  brandName: 'QWB — Question Wala Bank',
+  founderName: '[Your Full Name]',
+  founderInitials: 'QW',
+  founderPhotoUrl: '', // Optional: place founder.jpg in /public and set to '/founder.jpg'
+  role: {
+    hinglish: 'Founder & Content Lead',
+    en: 'Founder & Content Lead',
+  },
+  city: '[Your City, State]',
+  email: '[support@yourdomain.com]',
+  supportHours: '9 AM – 9 PM IST (Mon–Sun)',
+  languages: 'English & Hindi / Hinglish',
+  paymentGateway: 'ZapUPI Merchant Checkout (UPI, Net Banking, Cards)',
+  jurisdiction: '[Your City, India]',
+  lastPolicyUpdate: 'December 2026',
+  verificationBio: {
+    hinglish:
+      'Solutions ko official NTA answer keys aur NCERT textbooks se cross-check kiya jata hai. [Yahan apna / reviewer ka real background add karein — jaise B.Sc/B.Tech/MBBS ya teaching experience.]',
+    en:
+      'Solutions are cross-checked against official NTA answer keys and NCERT textbooks. [Add your or your academic reviewer’s real background here — e.g., degree, subject specialization, or teaching experience.]',
+  },
+};
 
 export function buildWhatsAppUrl(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -12,11 +41,10 @@ export function buildWhatsAppUrl(message: string) {
 export interface TopicRow {
   chapter: string;
   unit: string;
-  repeatCount: string; // e.g. "9/10 yrs"
-  avgQuestions: string; // e.g. "3–4 Qs/yr"
-  weightPct: number; // 0-100 visual bar width
+  repeatCount: string;
+  avgQuestions: string;
+  weightPct: number;
   pdfQuestions: number;
-  priority: 'Very High' | 'High' | 'Core';
   patternNote: Record<Language, string>;
 }
 
@@ -27,7 +55,7 @@ export interface SampleQuestion {
   subjectLabel: string;
   chapter: string;
   yearTags: string[];
-  difficulty: 'Easy–Mod' | 'Moderate' | 'Tricky';
+  difficulty: 'Easy–Mod' | 'Moderate';
   repeatRate: string;
   question: string;
   options: { key: 'A' | 'B' | 'C' | 'D'; text: string }[];
@@ -39,17 +67,15 @@ export interface SampleQuestion {
 
 export interface BankPackage {
   id: 'single' | 'complete' | 'combo';
-  exam: ExamType | 'both';
+  exam: ExamType;
   title: Record<Language, string>;
   subtitle: Record<Language, string>;
   price: number;
-  originalPrice?: number;
-  badge?: Record<Language, string>;
+  tag?: Record<Language, string>;
   highlight?: boolean;
-  pagesLabel: string;
-  questionsLabel: string;
+  pagesCount: number;
+  questionsCount: number;
   features: Record<Language, string[]>;
-  bestFor: Record<Language, string>;
 }
 
 export interface FaqItem {
@@ -61,36 +87,17 @@ export interface FaqItem {
 
 export const SUBJECT_META: Record<
   SubjectId,
-  { label: string; short: string; colorClass: string; badgeClass: string; barClass: string }
+  { label: string; short: string; pdfPages: number }
 > = {
-  physics: {
-    label: 'Physics',
-    short: 'PHY',
-    colorClass: 'text-navy',
-    badgeClass: 'bg-navy-50 text-navy border-navy-100',
-    barClass: 'bg-navy',
-  },
-  chemistry: {
-    label: 'Chemistry',
-    short: 'CHEM',
-    colorClass: 'text-verified-dark',
-    badgeClass: 'bg-verified-soft text-verified-dark border-teal-200',
-    barClass: 'bg-verified',
-  },
-  biology: {
-    label: 'Biology',
-    short: 'BIO',
-    colorClass: 'text-ambermark',
-    badgeClass: 'bg-ambermark-soft text-ambermark border-amber-200',
-    barClass: 'bg-ambermark',
-  },
-  maths: {
-    label: 'Mathematics',
-    short: 'MATH',
-    colorClass: 'text-ambermark',
-    badgeClass: 'bg-ambermark-soft text-ambermark border-amber-200',
-    barClass: 'bg-ambermark',
-  },
+  physics: { label: 'Physics', short: 'PHY', pdfPages: 156 },
+  chemistry: { label: 'Chemistry', short: 'CHEM', pdfPages: 168 },
+  biology: { label: 'Biology', short: 'BIO', pdfPages: 182 },
+  maths: { label: 'Mathematics', short: 'MATH', pdfPages: 196 },
+};
+
+export const EXAM_SUBJECT_PAGES: Record<ExamType, Record<SubjectId, number>> = {
+  neet: { biology: 182, physics: 156, chemistry: 168, maths: 0 },
+  jee: { maths: 196, physics: 168, chemistry: 172, biology: 0 },
 };
 
 export const EXAM_SUBJECTS: Record<ExamType, SubjectId[]> = {
@@ -108,9 +115,8 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '8–11 Qs/yr',
         weightPct: 95,
         pdfQuestions: 240,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'Pedigree charts, Lac operon aur DNA replication enzymes har saal ghum ke aate hain.',
+          hinglish: 'Pedigree charts, Lac operon aur DNA replication enzymes baar-baar pooche jaate hain.',
           en: 'Pedigree analysis, Lac operon, and DNA replication enzymes recur almost every year.',
         },
       },
@@ -121,10 +127,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '7–10 Qs/yr',
         weightPct: 88,
         pdfQuestions: 215,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'ECG waves, counter-current mechanism aur hormone feedback loops NCERT lines se direct.',
-          en: 'ECG waves, counter-current mechanism, and hormone feedback loops lifted directly from NCERT.',
+          hinglish: 'ECG waves, counter-current mechanism aur hormone feedback loops NCERT se direct.',
+          en: 'ECG waves, counter-current mechanism, and hormone feedback loops from NCERT.',
         },
       },
       {
@@ -134,7 +139,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '6–8 Qs/yr',
         weightPct: 82,
         pdfQuestions: 165,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'Restriction enzymes, pBR322 vector sites aur PCR steps pe statement-based traps.',
           en: 'Statement-based traps around restriction enzymes, pBR322 sites, and PCR steps.',
@@ -147,10 +151,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '6–7 Qs/yr',
         weightPct: 76,
         pdfQuestions: 150,
-        priority: 'High',
         patternNote: {
-          hinglish: 'Meiosis I prophase stages (Leptotene–Diakinesis) aur enzyme inhibition match-the-following.',
-          en: 'Meiosis I prophase substages and enzyme inhibition match-the-following questions.',
+          hinglish: 'Meiosis I prophase stages aur enzyme inhibition match-the-following questions.',
+          en: 'Meiosis I prophase substages and enzyme inhibition match-the-following items.',
         },
       },
       {
@@ -160,7 +163,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '4–6 Qs/yr',
         weightPct: 68,
         pdfQuestions: 135,
-        priority: 'High',
         patternNote: {
           hinglish: 'C3 vs C4 pathway ATP count, Krebs cycle intermediates aur phytohormones.',
           en: 'C3 vs C4 ATP stoichiometry, Krebs cycle intermediates, and phytohormone roles.',
@@ -175,10 +177,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '5–6 Qs/yr',
         weightPct: 92,
         pdfQuestions: 160,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'De-Broglie wavelength, photoelectric threshold graph aur binding energy numericals — highest ROI.',
-          en: 'De Broglie wavelength, photoelectric graphs, and binding energy — highest marks-per-hour ROI.',
+          hinglish: 'De Broglie wavelength, photoelectric graphs aur binding energy numericals.',
+          en: 'De Broglie wavelength, photoelectric graphs, and binding energy numericals.',
         },
       },
       {
@@ -188,10 +189,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '5–6 Qs/yr',
         weightPct: 87,
         pdfQuestions: 175,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'Logic gates truth table, Zener/diode circuit aur Wheatstone/meter bridge balance.',
-          en: 'Logic gate truth tables, diode bias circuits, and Wheatstone/meter bridge problems.',
+          hinglish: 'Logic gates truth table, diode circuit aur Wheatstone/meter bridge balance.',
+          en: 'Logic gate truth tables, diode bias circuits, and Wheatstone/meter bridge balance.',
         },
       },
       {
@@ -201,7 +201,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–5 Qs/yr',
         weightPct: 79,
         pdfQuestions: 145,
-        priority: 'High',
         patternNote: {
           hinglish: 'YDSE fringe width, prism minimum deviation aur lens maker formula combinations.',
           en: 'YDSE fringe width, prism minimum deviation, and lens maker formula combinations.',
@@ -214,10 +213,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/yr',
         weightPct: 74,
         pdfQuestions: 140,
-        priority: 'High',
         patternNote: {
           hinglish: 'Dielectric insertion (battery connected vs disconnected) aur equipotential surfaces.',
-          en: 'Dielectric insertion cases (battery on/off) and equipotential surface reasoning.',
+          en: 'Dielectric insertion cases (battery on/off) and equipotential surface questions.',
         },
       },
       {
@@ -227,10 +225,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '4–5 Qs/yr',
         weightPct: 72,
         pdfQuestions: 155,
-        priority: 'Core',
         patternNote: {
           hinglish: 'Moment of inertia theorems, rolling acceleration ratio aur variable force work.',
-          en: 'Moment of inertia theorems, rolling acceleration ratios, and variable-force work integrals.',
+          en: 'Moment of inertia theorems, rolling acceleration ratios, and variable-force work.',
         },
       },
     ],
@@ -242,20 +239,18 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '5–6 Qs/yr',
         weightPct: 93,
         pdfQuestions: 185,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'VSEPR geometry, hybridisation, CFT splitting (CFSE) aur magnetic moment tricks.',
+          hinglish: 'VSEPR geometry, hybridisation, CFT splitting aur magnetic moment questions.',
           en: 'VSEPR shapes, hybridization, CFT splitting energy, and spin-only magnetic moment.',
         },
       },
       {
-        chapter: 'General Organic Chemistry (GOC) & Reaction Mechanisms',
+        chapter: 'General Organic Chemistry (GOC) & Mechanisms',
         unit: 'Organic · Class 11',
         repeatCount: '10/10 yrs',
         avgQuestions: '4–6 Qs/yr',
         weightPct: 88,
         pdfQuestions: 195,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'Carbocation stability, acidic/basic strength order aur SN1/SN2 rate comparison.',
           en: 'Carbocation stability, acidity/basicity ranking, and SN1/SN2 reactivity orders.',
@@ -268,10 +263,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '4–5 Qs/yr',
         weightPct: 82,
         pdfQuestions: 150,
-        priority: 'High',
         patternNote: {
           hinglish: 'Nernst equation, Kohlrausch law aur 1st order half-life/Arrhenius plot questions.',
-          en: 'Nernst equation, Kohlrausch law, first-order half-life, and Arrhenius plot problems.',
+          en: 'Nernst equation, Kohlrausch law, first-order half-life, and Arrhenius plots.',
         },
       },
       {
@@ -281,7 +275,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '4–5 Qs/yr',
         weightPct: 79,
         pdfQuestions: 165,
-        priority: 'High',
         patternNote: {
           hinglish: 'Aldol, Cannizzaro, Tollen’s/Iodoform test aur Gabriel phthalimide selectivity.',
           en: 'Aldol, Cannizzaro, Tollens/Iodoform tests, and Gabriel phthalimide selectivity.',
@@ -294,7 +287,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/yr',
         weightPct: 71,
         pdfQuestions: 140,
-        priority: 'Core',
         patternNote: {
           hinglish: 'Gibbs free energy sign table, Kp–Kc relation aur buffer/Ksp solubility traps.',
           en: 'Gibbs energy sign cases, Kp–Kc conversions, and buffer/Ksp solubility numericals.',
@@ -312,10 +304,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 94,
         pdfQuestions: 190,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'Cramer’s rule infinite/no solution, adjoint properties aur Cayley–Hamilton identity.',
-          en: 'Cramer’s rule consistency conditions, adjoint identities, and Cayley–Hamilton applications.',
+          en: 'Cramer’s rule consistency conditions, adjoint identities, and Cayley–Hamilton.',
         },
       },
       {
@@ -325,10 +316,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 91,
         pdfQuestions: 185,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'Skew lines shortest distance, foot of perpendicular aur image of a point — guaranteed ROI.',
-          en: 'Shortest distance between skew lines, foot of perpendicular, and reflection problems.',
+          hinglish: 'Skew lines shortest distance, foot of perpendicular aur image of a point.',
+          en: 'Shortest distance between skew lines, foot of perpendicular, and image of a point.',
         },
       },
       {
@@ -338,7 +328,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/shift',
         weightPct: 86,
         pdfQuestions: 225,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'King’s rule, Leibniz rule aur linear differential equation integrating factor.',
           en: 'King’s property, Leibniz differentiation under integral, and linear ODEs.',
@@ -351,23 +340,21 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 79,
         pdfQuestions: 165,
-        priority: 'High',
         patternNote: {
           hinglish: 'Telescoping sigma sums, remainder mod problems aur coefficient of x^k.',
           en: 'Telescoping series, modular remainder tricks, and general term coefficients.',
         },
       },
       {
-        chapter: 'Coordinate Geometry (Straight Line, Circle, Conics)',
+        chapter: 'Coordinate Geometry (Line, Circle, Conics)',
         unit: 'Geometry · Class 11',
         repeatCount: '10/10 yrs',
         avgQuestions: '3–4 Qs/shift',
         weightPct: 76,
         pdfQuestions: 210,
-        priority: 'Core',
         patternNote: {
           hinglish: 'Focal chord properties, tangent condition aur common chord/orthogonality.',
-          en: 'Focal chord identities, tangent conditions, and radical axis/orthogonality setups.',
+          en: 'Focal chord identities, tangent conditions, and orthogonality setups.',
         },
       },
     ],
@@ -379,10 +366,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/shift',
         weightPct: 95,
         pdfQuestions: 170,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'Bohr hydrogen transition lines, Zener diode power aur binding energy Q-value.',
-          en: 'Bohr transition series, Zener regulator circuits, and nuclear reaction Q-values.',
+          en: 'Bohr transition series, Zener regulator circuits, and nuclear Q-values.',
         },
       },
       {
@@ -392,9 +378,8 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/shift',
         weightPct: 89,
         pdfQuestions: 195,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'RC circuit steady-state, Gauss law flux symmetry aur potentiometer/galvanometer conversion.',
+          hinglish: 'RC circuit steady-state, Gauss law flux symmetry aur galvanometer conversion.',
           en: 'RC transients, Gauss law symmetry shortcuts, and galvanometer conversions.',
         },
       },
@@ -405,10 +390,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 81,
         pdfQuestions: 165,
-        priority: 'High',
         patternNote: {
           hinglish: 'LCR resonance Q-factor, motional EMF rods aur charged particle helical path.',
-          en: 'LCR resonance & power factor, motional EMF rods, and helical magnetic trajectories.',
+          en: 'LCR resonance & power factor, motional EMF rods, and helical trajectories.',
         },
       },
       {
@@ -418,7 +402,6 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 78,
         pdfQuestions: 145,
-        priority: 'High',
         patternNote: {
           hinglish: 'Polytropic molar heat capacity, Carnot efficiency aur PV/PT graph conversion.',
           en: 'Polytropic heat capacities, Carnot efficiency, and PV/PT cycle conversions.',
@@ -431,10 +414,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 73,
         pdfQuestions: 160,
-        priority: 'Core',
         patternNote: {
-          hinglish: 'Angular momentum conservation, escape/orbital speed ratio aur g variation with depth.',
-          en: 'Angular momentum conservation, orbital energy ratios, and gravity depth/height variation.',
+          hinglish: 'Angular momentum conservation, escape/orbital speed ratio aur depth variation.',
+          en: 'Angular momentum conservation, orbital energy ratios, and g variation.',
         },
       },
     ],
@@ -446,10 +428,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/shift',
         weightPct: 92,
         pdfQuestions: 185,
-        priority: 'Very High',
         patternNote: {
           hinglish: 'MOT bond order, geometrical/optical isomerism aur spectrochemical series.',
-          en: 'MOT bond orders, coordination isomerism counts, and spectrochemical ligand ranking.',
+          en: 'MOT bond orders, coordination isomerism counts, and spectrochemical series.',
         },
       },
       {
@@ -459,10 +440,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '4–5 Qs/shift',
         weightPct: 87,
         pdfQuestions: 215,
-        priority: 'Very High',
         patternNote: {
-          hinglish: 'Reagent-sequence product questions (ozonolysis → aldol → reduction) & hyperconjugation.',
-          en: 'Multi-step reagent chains and aromaticity/hyperconjugation stability comparisons.',
+          hinglish: 'Reagent-sequence product questions aur aromaticity/hyperconjugation stability.',
+          en: 'Multi-step reagent chains and aromaticity/hyperconjugation stability.',
         },
       },
       {
@@ -472,10 +452,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '3–4 Qs/shift',
         weightPct: 83,
         pdfQuestions: 160,
-        priority: 'High',
         patternNote: {
-          hinglish: 'Integer-type numericals: van ’t Hoff factor, cell EMF at non-standard [M], t₁/₂ ratio.',
-          en: 'Numerical-value favorites: van ’t Hoff factor, Nernst EMF, and integrated rate laws.',
+          hinglish: 'Numerical-value favorites: van ’t Hoff factor, Nernst EMF, half-life ratio.',
+          en: 'Numerical-value items: van ’t Hoff factor, Nernst EMF, and integrated rate laws.',
         },
       },
       {
@@ -485,10 +464,9 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 76,
         pdfQuestions: 140,
-        priority: 'High',
         patternNote: {
-          hinglish: 'KMnO4 / K2Cr2O7 oxidising colour/pH reactions aur lanthanoid contraction exceptions.',
-          en: 'KMnO4/K2Cr2O7 pH reactions, oxidation states, and lanthanoid contraction exceptions.',
+          hinglish: 'KMnO4 / K2Cr2O7 pH reactions aur lanthanoid contraction exceptions.',
+          en: 'KMnO4/K2Cr2O7 pH reactions, oxidation states, and lanthanoid contraction.',
         },
       },
       {
@@ -498,16 +476,49 @@ export const HIGH_YIELD_TOPICS: Record<ExamType, Record<SubjectId, TopicRow[]>> 
         avgQuestions: '2–3 Qs/shift',
         weightPct: 71,
         pdfQuestions: 145,
-        priority: 'Core',
         patternNote: {
           hinglish: 'Isothermal vs adiabatic expansion work aur salt hydrolysis pH approximations.',
-          en: 'Reversible vs irreversible work calculations and salt hydrolysis pH estimates.',
+          en: 'Reversible vs irreversible work and salt hydrolysis pH estimates.',
         },
       },
     ],
     biology: [],
   },
 };
+
+/** Exact mathematical helpers — guarantees every total matches the chapter table. */
+export function getSubjectQuestionCount(exam: ExamType, subject: SubjectId): number {
+  return (HIGH_YIELD_TOPICS[exam][subject] || []).reduce((sum, r) => sum + r.pdfQuestions, 0);
+}
+
+export function getExamTotalQuestions(exam: ExamType): number {
+  return EXAM_SUBJECTS[exam].reduce(
+    (sum, sub) => sum + getSubjectQuestionCount(exam, sub),
+    0
+  );
+}
+
+export function getExamTotalPages(exam: ExamType): number {
+  return EXAM_SUBJECTS[exam].reduce(
+    (sum, sub) => sum + EXAM_SUBJECT_PAGES[exam][sub],
+    0
+  );
+}
+
+export function getMockBundleStats(exam: ExamType) {
+  const mockCount = 10;
+  const qsPerMock = exam === 'neet' ? 180 : 75;
+  const mockQs = mockCount * qsPerMock;
+  const mockPages = exam === 'neet' ? 160 : 150;
+  return {
+    mockCount,
+    qsPerMock,
+    mockQs,
+    mockPages,
+    combinedQs: getExamTotalQuestions(exam) + mockQs,
+    combinedPages: getExamTotalPages(exam) + mockPages,
+  };
+}
 
 export const SAMPLE_QUESTIONS: SampleQuestion[] = [
   {
@@ -544,8 +555,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       ],
     },
     trapWarning: {
-      hinglish: 'Exam trap: "i" ka matlab inducer nahi, inhibitor hota hai — NEET mein 3 baar ye option twist kiya gaya hai.',
-      en: 'Common trap: the "i" gene stands for inhibitor, not inducer—frequently tested as a distractor in NEET.',
+      hinglish: 'Exam trap: "i" ka matlab inducer nahi, inhibitor hota hai — kai baar option twist hota hai.',
+      en: 'Common trap: the "i" gene stands for inhibitor, not inducer—frequently used as a distractor.',
     },
   },
   {
@@ -569,7 +580,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
     ncertRef: 'NCERT Class 12 Physics · Ch. 11 (Wave Nature of Matter)',
     steps: {
       hinglish: [
-        'Direct formula lagao: λ = h / √(2m q V). Kyunki h aur V dono same hain, λ ∝ 1 / √(m·q).',
+        'Formula lagao: λ = h / √(2m q V). Kyunki h aur V dono same hain, λ ∝ 1 / √(m·q).',
         'α-particle ke liye: mass m_α = 4 m_p aur charge q_α = 2 q_p.',
         'Toh λ_α / λ_p = √[(m_p · q_p) / (4 m_p · 2 q_p)] = √(1 / 8) = 1 / (2√2).',
         'Hence ratio = 1 : 2√2 (Option A).',
@@ -582,7 +593,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       ],
     },
     trapWarning: {
-      hinglish: 'Dhyan rakhna: mass 4× aur charge 2× dono multiply honge (8), sirf mass se divide karoge toh 1:2 (galat) aayega.',
+      hinglish: 'Dhyan rakhna: mass 4× aur charge 2× dono multiply honge (8), sirf mass lene par 1:2 (galat) aayega.',
       en: 'Avoid using mass alone: both mass (4×) and charge (2×) multiply under the square root to give 8.',
     },
   },
@@ -607,9 +618,9 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
     ncertRef: 'NCERT Class 12 Maths · Ch. 4 (Properties of Adjoint)',
     steps: {
       hinglish: [
-        'Order n = 3 hai. Pehle scalar ko bahar nikaalo: |k·B| = kⁿ |B|.',
+        'Order n = 3 hai. Pehle scalar bahar nikaalo: |k·B| = kⁿ |B|.',
         'Isliye |2 · adj(A)| = 2³ · |adj(A)| = 8 · |adj(A)|.',
-        'Standard identity: |adj(A)| = |A|^(n−1) = 4^(3−1) = 4² = 16.',
+        'Identity: |adj(A)| = |A|^(n−1) = 4^(3−1) = 4² = 16.',
         'Multiply karo: 8 × 16 = 128 (Option C).',
       ],
       en: [
@@ -620,7 +631,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       ],
     },
     trapWarning: {
-      hinglish: 'Sabse common galti: students 2 ko power 3 (8) karne ke bajaye direct 2 × 16 = 32 tick kar dete hain.',
+      hinglish: 'Common mistake: students 2³ = 8 karne ke bajaye direct 2 × 16 = 32 tick kar dete hain.',
       en: 'Most frequent mistake: multiplying by 2 instead of 2³ = 8, leading to the trap option 32.',
     },
   },
@@ -628,9 +639,9 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
     id: 'jee-chem-1',
     exam: 'jee',
     subject: 'chemistry',
-    subjectLabel: 'JEE & NEET Chemistry · Coordination',
+    subjectLabel: 'JEE Main Chemistry · Coordination',
     chapter: 'Coordination Compounds',
-    yearTags: ['JEE 2021', 'NEET 2022', '2024 Pattern'],
+    yearTags: ['JEE Main 2021', '2023', '2024 Pattern'],
     difficulty: 'Easy–Mod',
     repeatRate: 'Asked in 10 of 10 yrs',
     question:
@@ -658,226 +669,146 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       ],
     },
     trapWarning: {
-      hinglish: 'Shortcut: d⁵ high-spin (weak ligand) ka μ hamesha maximum (5.92 BM) hota hai — option dekhte hi solve.',
-      en: 'Quick check: high-spin d⁵ with a weak-field ligand always gives the maximum possible 5.92 BM.',
+      hinglish: 'Quick check: d⁵ high-spin (weak ligand) ka μ maximum (5.92 BM) hota hai.',
+      en: 'Quick check: high-spin d⁵ with a weak-field ligand gives the maximum 5.92 BM among these options.',
     },
   },
 ];
 
-export const PACKAGES: Record<ExamType, BankPackage[]> = {
-  neet: [
+export function getPackagesForExam(exam: ExamType, singleSubject: SubjectId): BankPackage[] {
+  const singleQs = getSubjectQuestionCount(exam, singleSubject);
+  const singlePages = EXAM_SUBJECT_PAGES[exam][singleSubject];
+  const fullQs = getExamTotalQuestions(exam);
+  const fullPages = getExamTotalPages(exam);
+  const combo = getMockBundleStats(exam);
+  const examName = exam === 'neet' ? 'NEET UG' : 'JEE Main';
+  const stream = exam === 'neet' ? 'PCB' : 'PCM';
+
+  return [
     {
       id: 'single',
-      exam: 'neet',
-      title: { hinglish: 'Single Subject Starter PDF', en: 'Single Subject Starter PDF' },
+      exam,
+      title: { hinglish: 'Single Subject PDF', en: 'Single Subject PDF' },
       subtitle: {
-        hinglish: 'Pehle 1 subject try karo — zero risk',
-        en: 'Try one subject first with minimal risk',
+        hinglish: 'Pehle 1 subject se shuru karo',
+        en: 'Start with one subject first',
       },
       price: 149,
-      originalPrice: 299,
-      pagesLabel: '140–190 Pages',
-      questionsLabel: '800–1,000 Qs',
-      bestFor: { hinglish: 'Weak subject cover karne ke liye', en: 'Fixing one weak subject' },
+      pagesCount: singlePages,
+      questionsCount: singleQs,
       features: {
         hinglish: [
-          'Physics, Chemistry ya Biology — apni choice ka 1 complete PDF',
-          'Last 10 yrs (2016–2025) repeat pattern sorted questions',
-          'Step-by-step solved answer key with NCERT page references',
-          'Print-ready clean layout (phone & laptop friendly)',
+          `${SUBJECT_META[singleSubject].label} ka complete ${examName} pattern PDF (${singleQs.toLocaleString('en-IN')} Qs)`,
+          '2016–2025 repeat pattern ke hisaab se chapter-wise sorted',
+          'Step-by-step solved answers with NCERT references',
+          'Save directly on your phone or print in B&W',
         ],
         en: [
-          'Choose any 1 complete PDF: Physics, Chemistry, or Biology',
-          '10-year (2016–2025) pattern-sorted repeating questions',
-          'Step-by-step solutions with NCERT page references',
-          'Print-ready clean PDF layout for phone, tablet, or print',
+          `Complete ${examName} ${SUBJECT_META[singleSubject].label} PDF (${singleQs.toLocaleString('en-IN')} Qs)`,
+          'Chapter-wise sorted by 2016–2025 repeat patterns',
+          'Step-by-step solutions with NCERT references',
+          'Download once, read on any device or print in B&W',
         ],
       },
     },
     {
       id: 'complete',
-      exam: 'neet',
-      title: { hinglish: 'Complete NEET PCB Bank', en: 'Complete NEET PCB Bank' },
+      exam,
+      title: { hinglish: `Complete ${examName} (${stream})`, en: `Complete ${examName} (${stream})` },
       subtitle: {
-        hinglish: 'All 3 Subjects + Formula & Diagram Sheets',
-        en: 'All 3 Subjects + Formula & Diagram Sheets',
+        hinglish: `All 3 subjects — ${fullQs.toLocaleString('en-IN')} solved questions`,
+        en: `All 3 subjects — ${fullQs.toLocaleString('en-IN')} solved questions`,
       },
       price: 349,
-      originalPrice: 799,
-      badge: { hinglish: 'Most Chosen by Students', en: 'Most Chosen' },
+      tag: { hinglish: 'All 3 Subjects', en: 'All 3 Subjects' },
       highlight: true,
-      pagesLabel: '520+ Pages',
-      questionsLabel: '2,800+ Qs',
-      bestFor: { hinglish: 'Class 11, 12 & Droppers (Full Prep)', en: 'Class 11, 12 & Droppers' },
+      pagesCount: fullPages,
+      questionsCount: fullQs,
       features: {
         hinglish: [
-          'Complete Physics + Chemistry + Biology (PCB) PDFs',
-          'Har question pe repeat-year tag (e.g. 2019 · 2022 · 2024)',
-          'NCERT line-by-line mapped solutions + Common Trap notes',
-          'Bonus: High-Yield Formula Sheet & Reaction Summary PDF',
-          'One-time payment — lifetime PDF access on your phone',
+          `Complete ${stream} PDFs: ${EXAM_SUBJECTS[exam]
+            .map((s) => `${SUBJECT_META[s].short} (${getSubjectQuestionCount(exam, s)})`)
+            .join(' + ')}`,
+          'Repeat-year tags on every question pattern (2016–2025)',
+          'Worked solutions, common-trap notes & NCERT refs',
+          'One-time payment — save locally with no expiry or app lock',
         ],
         en: [
-          'Complete Physics + Chemistry + Biology (PCB) PDF bundle',
-          'Year-frequency tags on every question pattern',
-          'NCERT-mapped step-by-step solutions + trap warnings',
-          'Bonus: High-Yield Formula Sheet & Named Reactions PDF',
-          'One-time payment — keep the PDFs forever',
+          `Complete ${stream} PDFs: ${EXAM_SUBJECTS[exam]
+            .map((s) => `${SUBJECT_META[s].short} (${getSubjectQuestionCount(exam, s)})`)
+            .join(' + ')}`,
+          'Repeat-year tags on every question pattern (2016–2025)',
+          'Worked solutions, common-trap notes & NCERT refs',
+          'One-time payment — save locally, no expiry or login lock',
         ],
       },
     },
     {
       id: 'combo',
-      exam: 'both',
-      title: { hinglish: 'NEET Mastery + Mock Revision', en: 'NEET Mastery + Mock Revision' },
+      exam,
+      title: { hinglish: `${examName} Bank + ${combo.mockCount} Mocks`, en: `${examName} Bank + ${combo.mockCount} Mocks` },
       subtitle: {
-        hinglish: 'PCB Bank + 10 Full-Length Pattern Tests PDF',
-        en: 'PCB Bank + 10 Full-Length Pattern Tests PDF',
+        hinglish: `${fullQs.toLocaleString('en-IN')} PYQ Qs + ${combo.mockQs.toLocaleString('en-IN')} mock test Qs`,
+        en: `${fullQs.toLocaleString('en-IN')} PYQ Qs + ${combo.mockQs.toLocaleString('en-IN')} mock test Qs`,
       },
       price: 499,
-      originalPrice: 1199,
-      badge: { hinglish: 'Best Value for Parents', en: 'Best Value' },
-      pagesLabel: '680+ Pages',
-      questionsLabel: '4,600+ Qs',
-      bestFor: { hinglish: 'Serious rankers & full revision plan', en: 'Serious rankers & final revision' },
+      pagesCount: combo.combinedPages,
+      questionsCount: combo.combinedQs,
       features: {
         hinglish: [
-          'Everything in Complete NEET PCB Bank (520+ pages)',
-          '10 Full-Length NTA-pattern Mock Test PDFs + Answer Keys',
-          '30-Day High-Yield Chapter Priority Revision Planner PDF',
-          'OMR-friendly printable test layout for self-practice at home',
-          'Priority WhatsApp support for PDF download & syllabus queries',
+          `Complete ${examName} ${stream} Bank (${fullPages} pages, ${fullQs.toLocaleString('en-IN')} Qs)`,
+          `${combo.mockCount} full-length NTA-pattern mock PDFs (${combo.qsPerMock} Qs each = ${combo.mockQs.toLocaleString('en-IN')} Qs)`,
+          'Separate answer keys & printable test layout',
+          `Priority WhatsApp delivery & support (${BUSINESS_INFO.supportHours})`,
         ],
         en: [
-          'Everything in the Complete NEET PCB Bank (520+ pages)',
-          '10 full-length NTA-pattern mock test PDFs with keys',
-          '30-day high-yield chapter priority revision planner PDF',
-          'Printable layout for timed OMR practice at home',
-          'Priority WhatsApp support for delivery & syllabus queries',
+          `Complete ${examName} ${stream} Bank (${fullPages} pages, ${fullQs.toLocaleString('en-IN')} Qs)`,
+          `${combo.mockCount} full-length NTA-pattern mock PDFs (${combo.qsPerMock} Qs each = ${combo.mockQs.toLocaleString('en-IN')} Qs)`,
+          'Separate answer keys & printable layout for timed practice',
+          `Priority WhatsApp support (${BUSINESS_INFO.supportHours})`,
         ],
       },
     },
-  ],
-  jee: [
-    {
-      id: 'single',
-      exam: 'jee',
-      title: { hinglish: 'Single Subject Starter PDF', en: 'Single Subject Starter PDF' },
-      subtitle: {
-        hinglish: 'Pehle 1 subject try karo — zero risk',
-        en: 'Try one subject first with minimal risk',
-      },
-      price: 149,
-      originalPrice: 299,
-      pagesLabel: '150–200 Pages',
-      questionsLabel: '750–950 Qs',
-      bestFor: { hinglish: 'Maths/Physics practice boost', en: 'Targeting one weak subject' },
-      features: {
-        hinglish: [
-          'Maths, Physics ya Chemistry — apni choice ka 1 complete PDF',
-          'Last 10 yrs JEE Main + selected Advanced pattern questions',
-          'MCQ + Integer-type questions with complete step solutions',
-          'Clean dark-on-white print-ready PDF',
-        ],
-        en: [
-          'Choose any 1 complete PDF: Maths, Physics, or Chemistry',
-          '10-year JEE Main + core Advanced pattern questions',
-          'MCQ and numerical-value items with full step solutions',
-          'Clean, print-ready layout for mobile, tablet, or print',
-        ],
-      },
-    },
-    {
-      id: 'complete',
-      exam: 'jee',
-      title: { hinglish: 'Complete JEE PCM Bank', en: 'Complete JEE PCM Bank' },
-      subtitle: {
-        hinglish: 'All 3 Subjects + Formula & Shortcut Sheets',
-        en: 'All 3 Subjects + Formula & Shortcut Sheets',
-      },
-      price: 349,
-      originalPrice: 799,
-      badge: { hinglish: 'Most Chosen by Students', en: 'Most Chosen' },
-      highlight: true,
-      pagesLabel: '540+ Pages',
-      questionsLabel: '2,600+ Qs',
-      bestFor: { hinglish: 'Class 11, 12 & Droppers (Session 1 & 2)', en: 'Class 11, 12 & Droppers' },
-      features: {
-        hinglish: [
-          'Complete Physics + Chemistry + Maths (PCM) PDFs',
-          'Shift-wise AI repeat frequency tagging (2016–2025)',
-          'Step-by-step solved numericals + common mistake alerts',
-          'Bonus: JEE Formula Handbook & Organic Reagents PDF',
-          'One-time payment — zero subscription, lifetime access',
-        ],
-        en: [
-          'Complete Physics + Chemistry + Maths (PCM) PDF bundle',
-          'Shift-wise repeat frequency tags (2016–2025)',
-          'Detailed worked numericals + common trap warnings',
-          'Bonus: JEE Formula Handbook & Organic Reagents PDF',
-          'One-time payment — no subscription, keep forever',
-        ],
-      },
-    },
-    {
-      id: 'combo',
-      exam: 'both',
-      title: { hinglish: 'JEE Main + Adv Revision Pack', en: 'JEE Main + Adv Revision Pack' },
-      subtitle: {
-        hinglish: 'PCM Bank + 10 Full Mock Tests & Error Tracker',
-        en: 'PCM Bank + 10 Full Mock Tests & Error Tracker',
-      },
-      price: 499,
-      originalPrice: 1199,
-      badge: { hinglish: 'Best Value for Parents', en: 'Best Value' },
-      pagesLabel: '700+ Pages',
-      questionsLabel: '4,200+ Qs',
-      bestFor: { hinglish: 'High-percentile attempt & final mock prep', en: 'High-percentile & mock revision' },
-      features: {
-        hinglish: [
-          'Everything in Complete JEE PCM Bank (540+ pages)',
-          '10 Full-Length JEE Main Pattern Mock PDFs + Solutions',
-          'Selected JEE Advanced multi-concept pattern bridge set',
-          '30-Day High-ROI Chapter Priority Tracker PDF',
-          'Priority WhatsApp support for PDF & download help',
-        ],
-        en: [
-          'Everything in Complete JEE PCM Bank (540+ pages)',
-          '10 full-length JEE Main pattern mock PDFs + solutions',
-          'Curated multi-concept bridge set for Advanced prep',
-          '30-day high-ROI chapter priority tracker PDF',
-          'Priority WhatsApp support for delivery & queries',
-        ],
-      },
-    },
-  ],
-};
+  ];
+}
 
 export const FAQS: FaqItem[] = [
   {
     id: 'paper-leak',
     audience: 'parents',
     q: {
-      hinglish: 'Kya ye koi "paper leak" ya fake guarantee wala guess paper hai?',
-      en: 'Is this a "paper leak" or a fake guaranteed guess paper?',
+      hinglish: 'Kya ye koi paper leak ya fake guarantee wala guess paper hai?',
+      en: 'Is this a paper leak or a guaranteed guess paper?',
     },
     a: {
       hinglish:
-        'Bilkul nahi. QWB kisi paper leak ya fixed question ki guarantee ka daawa nahi karta. Hamara AI model pichle 10 saal (2016–2025) ke official public NEET aur JEE papers ko study karke batata hai ki kaunse concepts, formulas aur question types baar-baar repeat hote hain — taaki bacha smart aur focused revision kar sake.',
-      en: 'No. QWB does not claim leaked papers or guaranteed exact exam questions. Our AI model analyzes 10 years (2016–2025) of official past NEET and JEE papers to surface repeating concepts, formulas, and question patterns so students revise what matters most.',
+        'Nahi. QWB kisi leaked paper ya exact question ki guarantee ka daawa nahi karta. Ye 2016–2025 ke official public NEET UG aur JEE Main papers ke repeat pattern par based revision question bank hai.',
+      en: 'No. QWB does not claim leaked papers or guaranteed exact exam questions. It is a revision question bank organized around recurring patterns in official 2016–2025 NEET UG and JEE Main papers.',
+    },
+  },
+  {
+    id: 'freq-score',
+    audience: 'students',
+    q: {
+      hinglish: 'Chapter table mein "Frequency Score" kaise calculate hota hai?',
+      en: 'How is "Frequency Score" calculated in the chapter index?',
+    },
+    a: {
+      hinglish:
+        'Frequency Score (0–100%) ek simple weighted index hai: 60% weight is baat pe ki pichle 10 saal mein chapter kitni baar aaya (e.g. 10/10 yrs), aur 40% weight uske average questions-per-paper share pe.',
+      en: 'Frequency Score (0–100%) is a weighted index combining how many of the last 10 years a chapter appeared (60% weight) with its average share of questions per paper (40% weight).',
     },
   },
   {
     id: 'delivery',
     audience: 'students',
     q: {
-      hinglish: 'Payment ke baad PDF kaise aur kab milega?',
+      hinglish: 'Payment ke baad PDF kab aur kaise milega?',
       en: 'How and when will I receive the PDF after paying?',
     },
     a: {
-      hinglish:
-        'Payment confirm hote hi aapko direct download link aur WhatsApp par PDF delivery mil jaati hai (usually 2–5 minutes ke andar). Agar kisi wajah se link open na ho, to hamare WhatsApp number +91 87979 03378 par message karo — real human team turant dobara bhej degi.',
-      en: 'Once payment is confirmed, your PDF bundle is shared via direct download link and WhatsApp (typically within 2–5 minutes). If any link fails, message our WhatsApp support at +91 87979 03378 and our team will re-send it immediately.',
+      hinglish: `Support hours (${BUSINESS_INFO.supportHours}) mein payment confirm hone ke 15–30 minute ke andar PDF download link WhatsApp par share kar diya jata hai. Agar koi issue aaye to +91 87979 03378 par message karein.`,
+      en: `During support hours (${BUSINESS_INFO.supportHours}), your PDF download link is shared on WhatsApp within 15–30 minutes of payment confirmation. Message +91 87979 03378 anytime if a link fails.`,
     },
   },
   {
@@ -885,51 +816,38 @@ export const FAQS: FaqItem[] = [
     audience: 'parents',
     q: {
       hinglish: 'Kya koi monthly subscription ya auto-debit charge hai?',
-      en: 'Is there any monthly subscription or recurring auto-debit?',
+      en: 'Is there any subscription or auto-debit charge?',
     },
     a: {
       hinglish:
-        'Nahi. Ye 100% one-time payment hai (₹149, ₹349, ya ₹499). Koi app login mandate nahi, koi auto-renewal nahi, aur koi extra GST ya hidden fee checkout par nahi judti.',
-      en: 'No. Every plan is a single one-time payment (₹149, ₹349, or ₹499). There is no auto-debit, no recurring subscription, and no hidden fees added at checkout.',
-    },
-  },
-  {
-    id: 'sample-first',
-    audience: 'students',
-    q: {
-      hinglish: 'Kya main kharidne se pehle quality check kar sakta hoon?',
-      en: 'Can I check the question quality before purchasing?',
-    },
-    a: {
-      hinglish:
-        'Haan! Is page par "Sample PDF Dekho" button click karke tum Physics, Chemistry, Biology aur Maths ke real format wale questions, year-tags aur step-by-step NCERT solutions free mein dekh aur print kar sakte ho. Pasand aaye tabhi order karo.',
-      en: 'Yes. Tap "Preview Free Sample" anywhere on this page to inspect formatted Physics, Chemistry, Biology, and Maths questions with year tags and step-by-step NCERT solutions before buying.',
-    },
-  },
-  {
-    id: 'print-mobile',
-    audience: 'students',
-    q: {
-      hinglish: 'Kya PDF phone pe clearly padh sakte hain aur print bhi nikalwa sakte hain?',
-      en: 'Can I read the PDFs on a budget phone and print them out?',
-    },
-    a: {
-      hinglish:
-        'Bilkul. Saare PDFs lightweight hain, white background aur sharp dark text ke saath banaye gaye hain (no annoying giant dark watermarks). Kisi bhi Android phone pe smooth khulte hain aur black-and-white photocopy/print mein ink kam lagti hai.',
-      en: 'Yes. All PDFs are lightweight, crisp dark-on-white documents without disruptive heavy watermarks. They open smoothly on budget Android phones and print economically in black-and-white.',
+        'Nahi. Har pack one-time payment hai (₹149, ₹349, ya ₹499). Koi auto-renewal, app lock, ya extra checkout fee nahi hai.',
+      en: 'No. Every plan is a single one-time payment (₹149, ₹349, or ₹499) with no auto-renewal, login lock, or hidden fees added later.',
     },
   },
   {
     id: 'support-refund',
     audience: 'parents',
     q: {
-      hinglish: 'Agar wrong PDF mil jaye ya file na khule to kya hoga?',
-      en: 'What if I receive the wrong subject or a file fails to open?',
+      hinglish: 'Refund ya replacement policy kya hai?',
+      en: 'What is the refund and replacement policy?',
     },
     a: {
       hinglish:
-        'Agar payment deduct ho gaya aur 30 minute ke andar PDF nahi mili, ya wrong exam/subject receive ho gaya, to hum turant replace karte hain ya WhatsApp verification ke baad full refund initiate karte hain. Aapka paisa safe hai.',
-      en: 'If payment succeeds and you do not receive your PDF within 30 minutes—or receive the wrong exam/subject—we immediately send the correct file or issue a full refund after quick WhatsApp verification.',
+        'Agar payment deduct ho jaye aur 24 ghante mein PDF deliver na ho, ya wrong exam/subject file mil jaye aur hum usse replace na kar paayein, to full refund 5–7 business days mein diya jata hai. PDF download hone ke baad digital product hone ke kaaran refund applicable nahi hai. Full written policy footer mein available hai.',
+      en: 'If payment succeeds and your PDF is not delivered within 24 hours—or the wrong file is sent and unresolved—you receive a full refund within 5–7 business days. Because PDFs are digital files, orders cannot be refunded once successfully downloaded. See the written Refund Policy in the footer.',
+    },
+  },
+  {
+    id: 'print-mobile',
+    audience: 'students',
+    q: {
+      hinglish: 'Kya PDF phone pe readable hai aur B&W print nikal sakte hain?',
+      en: 'Can I read the PDFs on mobile and print in black-and-white?',
+    },
+    a: {
+      hinglish:
+        'Haan. PDFs saaf white background aur dark text mein formatted hain (no heavy dark watermarks), isliye Android phones pe clearly khulte hain aur economical B&W printing ke liye suitable hain.',
+      en: 'Yes. PDFs use clean dark-on-white typography without heavy dark watermarks, making them easy to read on Android phones and economical to print in black-and-white.',
     },
   },
 ];
@@ -937,282 +855,20 @@ export const FAQS: FaqItem[] = [
 export const COPY = {
   hinglish: {
     nav: {
-      how: 'Kaise Bana',
-      topics: 'Top Chapters',
-      sample: 'Free Sample',
-      parents: 'Parents Guide',
+      topics: 'Topic Index',
+      sample: 'Sample PDF',
+      about: 'About',
       pricing: 'Pricing',
       faq: 'FAQ',
-      help: 'WhatsApp Help',
-    },
-    hero: {
-      eyebrow: 'NEET UG & JEE Main · 10-Year Pattern Bank',
-      titleLine1: 'Pichle 10 saal ke papers se',
-      titleAccent: 'baar-baar aane wale',
-      titleLine2: 'sahi questions — clean PDF mein.',
-      subtitle:
-        'Humne apna AI model 2016–2025 ke official NEET aur JEE questions par train kiya hai — taaki tum 2,000-page ki moti books mein confuse na ho. Seedha high-repeat topics, solved step-by-step answers, aur NCERT line tags.',
-      disclaimer:
-        'Koi paper leak ya fake guarantee nahi — pure 10-year official exam pattern analysis.',
-      ctaPrimary: 'Free Sample PDF Dekho',
-      ctaSecondary: 'Full PDF Bank Dekho — ₹349',
-      parentQuickLink: 'Parents: Payment & Trust Details yahan padhein →',
-      statLine: 'Instant PDF · One-time UPI · No subscription',
-    },
-    trustStrip: [
-      { value: '2016–2025', label: '10 yrs official papers analyzed' },
-      { value: 'NCERT', label: 'Line-mapped solved answers' },
-      { value: '₹149 se', label: 'One-time · Zero auto-debit' },
-      { value: 'Print-Ready', label: 'Clean phone & A4 PDF format' },
-    ],
-    method: {
-      eyebrow: 'Transparent Process',
-      title: 'Ye "Random Guess" nahi hai. Dekho PDF actually kaise bana hai.',
-      subtitle:
-        'Indian students aur parents ko "70% guarantee" wale Telegram scammers ne bahut pareshan kiya hai. Isliye hum pehle process dikhate hain.',
-      steps: [
-        {
-          num: '01',
-          title: '10 Years Official Data',
-          desc: 'NEET UG (2016–2025) aur JEE Main shifts ke sabhi official questions ko chapter aur sub-topic wise digitize kiya gaya.',
-        },
-        {
-          num: '02',
-          title: 'AI Pattern Clustering',
-          desc: 'Hamara trained model har saal repeat hone wale concepts, numerical templates aur statement traps ko frequency score deta hai.',
-        },
-        {
-          num: '03',
-          title: 'Human Answer Verification',
-          desc: 'Sirf AI pe chhodna risky hota hai — isliye har question ka solution NCERT page aur step-by-step logic ke saath verify kiya gaya.',
-        },
-        {
-          num: '04',
-          title: 'Clean, Print-Ready PDF',
-          desc: 'Heavy watermarks ya blurry scans nahi. Budget Android phone pe fast khule aur saste B&W print mein crystal clear aaye.',
-        },
-      ],
-      isTitle: 'QWB Actually Kya Hai',
-      isList: [
-        '10-year official PYQ pattern pe based focused revision bank',
-        'Har question ke saath year-tag, trap alert & NCERT reference',
-        'Ek transparent website + real WhatsApp support (+91 87979 03378)',
-        'Sample dekho, satisfy ho jao, tabhi ₹149/₹349 pay karo',
-      ],
-      notTitle: 'QWB Kya NAHI Hai',
-      notList: [
-        'Koi "leaked paper" ya illegal exam material nahi',
-        'Koi fake "100% same question aayega" wala jhootha claim nahi',
-        'Koi monthly app subscription ya hidden auto-debit nahi',
-        'Koi spam calls ya fake countdown timer pressure nahi',
-      ],
-    },
-    explorer: {
-      eyebrow: '10-Year Pattern Insights',
-      title: 'Kaunse chapters se sabse zyada repeat questions aate hain?',
-      subtitle:
-        'NEET ya JEE choose karo aur apni subject ki real pattern summary dekho. Yehi exact priority order hamare PDFs ke andar milta hai.',
-      note: 'Indicative distribution based on 2016–2025 official paper trend analysis.',
-      cols: {
-        chapter: 'Chapter & Unit',
-        repeat: 'Repeat Rate',
-        weight: 'Pattern Weight',
-        qs: 'In QWB PDF',
-      },
-      cta: 'Sample Questions Preview Karo',
-    },
-    sample: {
-      eyebrow: 'Try Before You Pay',
-      title: 'Pehle actual question & solution quality dekho — bilkul free.',
-      subtitle:
-        'Online PDF kharidne se pehle dar lagna normal hai. Neeche real QWB format ke 4 questions hain — solution khol kar khud check karo.',
-      revealBtn: 'Step-by-Step Solution Dekho',
-      hideBtn: 'Solution Hide Karo',
-      openModalBtn: 'Full Printable Sample PDF Open Karo',
-    },
-    parents: {
-      eyebrow: 'For Parents & Guardians',
-      title: 'Parents ke liye: Har rupee ka clear value, zero tension.',
-      subtitle:
-        'Aajkal bache online coaching aur PDFs pe confuse ho jaate hain. QWB ko aise design kiya hai ki parents bhi 2 minute mein samajh sakein ki paisa kis cheez ka hai.',
-      pillars: [
-        {
-          title: 'Single One-Time Payment',
-          desc: 'Sirf ₹149–₹499 ek baar. Koi ₹40,000 course lock-in nahi, koi monthly EMI ya hidden GST surprise nahi.',
-        },
-        {
-          title: 'Time Bachata Hai, Confusion Nahi',
-          desc: 'Bacha 5 alag-alag bulky books ghumane ki jagah pehle high-repeat topics master karta hai — revision fast aur focused hota hai.',
-        },
-        {
-          title: 'Honest Academic Claims',
-          desc: 'Hum "paper leak" ya "guaranteed AIR" jaisa jhooth nahi bolte. Ye strict syllabus-aligned PYQ pattern practice hai.',
-        },
-        {
-          title: 'Real Human Support on WhatsApp',
-          desc: 'Payment se pehle ya baad mein koi bhi sawaal ho — seedha +91 87979 03378 par WhatsApp karke baat kar sakte hain.',
-        },
-      ],
-      tableTitle: 'Clear Comparison: Aapka Paisa Kahan Safe Hai?',
-      askBtn: 'Parent Query? WhatsApp pe Poochein',
-    },
-    pricing: {
-      eyebrow: 'Transparent Pricing',
-      title: 'Seedha, honest one-time pricing. Koi hidden charge nahi.',
-      subtitle:
-        'Pehle ₹149 ka 1 subject try karna ho ya complete PCB/PCM bundle lena ho — apni zaroorat ke hisaab se choose karo.',
-      selectSubjectLabel: 'Single Subject PDF ke liye subject chuno:',
-      oneTime: 'One-time payment · No subscription',
-      buyBtn: 'Order Now — UPI / Cards',
-      sampleBtn: 'Pehle Free Sample Dekho',
-      safeLine: 'Instant PDF delivery via link & WhatsApp · Support: +91 87979 03378',
-    },
-    faq: {
-      eyebrow: 'Clear Answers',
-      title: 'Aam sawaal (Students & Parents dono ke liye)',
-      allTab: 'All Questions',
-      parentsTab: 'Parents Ke Liye',
-      studentsTab: 'Students Ke Liye',
     },
   },
   en: {
     nav: {
-      how: 'How It Works',
-      topics: 'Top Chapters',
-      sample: 'Free Sample',
-      parents: 'For Parents',
+      topics: 'Topic Index',
+      sample: 'Sample PDF',
+      about: 'About',
       pricing: 'Pricing',
       faq: 'FAQ',
-      help: 'WhatsApp Help',
-    },
-    hero: {
-      eyebrow: 'NEET UG & JEE Main · 10-Year Pattern Bank',
-      titleLine1: 'The most repeated',
-      titleAccent: 'NEET & JEE question patterns',
-      titleLine2: '— built into clean PDFs.',
-      subtitle:
-        'We trained our AI model on 10 years (2016–2025) of official NEET and JEE papers to identify which topics and question styles keep coming back. Every PDF is NCERT-mapped and solved step by step.',
-      disclaimer:
-        'Not a paper leak or fake guarantee — honest 10-year official exam pattern analysis.',
-      ctaPrimary: 'Preview Free Sample PDF',
-      ctaSecondary: 'View Full PDF Bank — ₹349',
-      parentQuickLink: 'Parents: Read our transparency & payment guide →',
-      statLine: 'Instant PDF · One-time UPI · No subscription',
-    },
-    trustStrip: [
-      { value: '2016–2025', label: '10 yrs official papers analyzed' },
-      { value: 'NCERT', label: 'Line-mapped solved answers' },
-      { value: 'From ₹149', label: 'One-time · Zero auto-debit' },
-      { value: 'Print-Ready', label: 'Clean phone & A4 PDF format' },
-    ],
-    method: {
-      eyebrow: 'Transparent Process',
-      title: 'Not random guesses. See exactly how the question bank is built.',
-      subtitle:
-        'Students and parents are rightly skeptical of "70% guaranteed" PDF sellers on Telegram. So we explain our full workflow upfront.',
-      steps: [
-        {
-          num: '01',
-          title: '10 Years Official Data',
-          desc: 'Official NEET UG (2016–2025) and JEE Main shift papers structured by chapter, unit, and concept.',
-        },
-        {
-          num: '02',
-          title: 'AI Pattern Clustering',
-          desc: 'Our trained model ranks recurring concepts, numerical templates, and common distractor traps by repeat frequency.',
-        },
-        {
-          num: '03',
-          title: 'Human Answer Verification',
-          desc: 'We never ship unverified AI answers — every solution is checked step by step with exact NCERT page references.',
-        },
-        {
-          num: '04',
-          title: 'Clean, Print-Ready PDF',
-          desc: 'No heavy blocking watermarks or blurry scans. Opens smoothly on budget Android phones and prints crisply in B&W.',
-        },
-      ],
-      isTitle: 'What QWB Is',
-      isList: [
-        'A focused revision bank built from 10-year official PYQ patterns',
-        'Every question tagged with repeat years, trap notes & NCERT refs',
-        'Transparent website + direct WhatsApp support (+91 87979 03378)',
-        'Inspect free sample pages first — pay only if you like the quality',
-      ],
-      notTitle: 'What QWB Is NOT',
-      notList: [
-        'Not a "leaked paper" or unauthorized exam claim',
-        'Not a fake "100% exact question guarantee" promise',
-        'Not a recurring subscription or hidden auto-debit trap',
-        'No fake countdown timers or aggressive sales calls',
-      ],
-    },
-    explorer: {
-      eyebrow: '10-Year Pattern Insights',
-      title: 'Which chapters repeat the most across NEET & JEE?',
-      subtitle:
-        'Select your exam and subject to view the high-yield chapter breakdown. Our PDF question banks follow this exact priority order.',
-      note: 'Indicative distribution based on 2016–2025 official paper trend analysis.',
-      cols: {
-        chapter: 'Chapter & Unit',
-        repeat: 'Repeat Rate',
-        weight: 'Pattern Weight',
-        qs: 'In QWB PDF',
-      },
-      cta: 'Preview Sample Questions',
-    },
-    sample: {
-      eyebrow: 'Try Before You Pay',
-      title: 'Check the exact question & solution quality — free.',
-      subtitle:
-        'Being cautious about buying PDFs online is smart. Inspect 4 real-format QWB questions below and toggle the step-by-step solutions.',
-      revealBtn: 'Show Step-by-Step Solution',
-      hideBtn: 'Hide Solution',
-      openModalBtn: 'Open Printable Sample PDF Viewer',
-    },
-    parents: {
-      eyebrow: 'For Parents & Guardians',
-      title: 'Built for peace of mind: clear value, zero surprises.',
-      subtitle:
-        'Parents often pay for study materials. QWB lays out exactly what your child receives, how much it costs, and how to reach a real person.',
-      pillars: [
-        {
-          title: 'Single One-Time Payment',
-          desc: 'Just ₹149–₹499 once. No ₹40,000 course lock-in, no monthly EMI, and no surprise GST added later.',
-        },
-        {
-          title: 'Focused Revision, Less Burnout',
-          desc: 'Instead of drowning in 5 bulky reference books, students master repeating high-yield concepts first.',
-        },
-        {
-          title: 'Honest Academic Positioning',
-          desc: 'No "paper leak" claims or fabricated AIR promises. Pure syllabus-aligned PYQ pattern practice.',
-        },
-        {
-          title: 'Direct WhatsApp Support',
-          desc: 'Questions before or after paying? Message +91 87979 03378 anytime and speak with a real team member.',
-        },
-      ],
-      tableTitle: 'Honest Comparison: How QWB Fits In',
-      askBtn: 'Parent Question? Ask on WhatsApp',
-    },
-    pricing: {
-      eyebrow: 'Transparent Pricing',
-      title: 'Honest one-time pricing. No hidden charges.',
-      subtitle:
-        'Start small with a single ₹149 subject PDF or unlock the complete PCB/PCM pattern bank for the entire year.',
-      selectSubjectLabel: 'Choose subject for the Single Subject PDF:',
-      oneTime: 'One-time payment · No subscription',
-      buyBtn: 'Order Now — UPI / Cards',
-      sampleBtn: 'Preview Free Sample First',
-      safeLine: 'Instant PDF delivery via link & WhatsApp · Support: +91 87979 03378',
-    },
-    faq: {
-      eyebrow: 'Clear Answers',
-      title: 'Frequently asked questions (Students & Parents)',
-      allTab: 'All Questions',
-      parentsTab: 'For Parents',
-      studentsTab: 'For Students',
     },
   },
 };

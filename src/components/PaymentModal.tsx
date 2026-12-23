@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Check } from 'lucide-react';
 import {
+  BUSINESS_INFO,
   BankPackage,
   ExamType,
   Language,
+  PolicyType,
   SUBJECT_META,
   SubjectId,
   WHATSAPP_DISPLAY,
@@ -16,6 +18,7 @@ interface PaymentModalProps {
   chosenSubject?: SubjectId;
   lang: Language;
   onClose: () => void;
+  onOpenPolicy: (policy: PolicyType) => void;
 }
 
 const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -24,6 +27,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   chosenSubject,
   lang,
   onClose,
+  onOpenPolicy,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [studentName, setStudentName] = useState('');
@@ -125,8 +129,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                 {exam.toUpperCase()} — {pkg.title[lang]}
                 {subjectSuffix}
               </div>
-              <div className="font-mono text-[11px] text-ink-muted mt-0.5">
-                {pkg.pagesLabel} · {pkg.questionsLabel}
+              <div className="font-mono text-[11px] text-ink-muted mt-0.5 tabular-nums">
+                {pkg.pagesCount} pages · {pkg.questionsCount.toLocaleString('en-IN')} Qs
               </div>
             </div>
             <div className="font-display text-xl font-bold text-ink tabular-nums shrink-0">
@@ -193,11 +197,33 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                 </select>
               </div>
 
-              <p className="text-xs text-ink-secondary leading-relaxed bg-surface-muted p-3 rounded-md border border-line">
-                {lang === 'hinglish'
-                  ? `Next step: WhatsApp (${WHATSAPP_DISPLAY}) open hoga aapke order details ke saath. Team official payment link bhejegi aur confirm hote hi PDF turant deliver karegi.`
-                  : `Next step: WhatsApp (${WHATSAPP_DISPLAY}) opens with your order summary. Our team shares the official payment link and delivers the PDF right after confirmation.`}
-              </p>
+              <div className="text-xs text-ink-secondary leading-relaxed bg-surface-muted p-3 rounded-md border border-line space-y-1.5">
+                <p>
+                  <strong className="text-ink">{BUSINESS_INFO.paymentGateway}:</strong>{' '}
+                  {lang === 'hinglish'
+                    ? `WhatsApp (${WHATSAPP_DISPLAY}) open hoga aapke order details ke saath. Team official payment link bhejegi aur support hours mein 15–30 min ke andar PDF deliver karegi.`
+                    : `WhatsApp (${WHATSAPP_DISPLAY}) opens with your order summary so our desk shares the official payment link and delivers the PDF within 15–30 min during support hours.`}
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  By continuing you agree to our{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenPolicy('refund')}
+                    className="underline text-brand font-medium"
+                  >
+                    Refund Policy
+                  </button>{' '}
+                  and{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenPolicy('terms')}
+                    className="underline text-brand font-medium"
+                  >
+                    Terms
+                  </button>
+                  .
+                </p>
+              </div>
 
               <button
                 type="submit"

@@ -15,7 +15,10 @@ const SamplePdfPreview: React.FC<SamplePdfPreviewProps> = ({ lang, onOpenSampleM
   const activeIdx = SAMPLE_QUESTIONS.findIndex((q) => q.id === active.id);
 
   return (
-    <section id="sample-preview" className="bg-white border-b border-line py-16 sm:py-20">
+    <section
+      id="sample-preview"
+      className="scroll-mt-20 bg-white border-b border-line py-16 sm:py-20"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="max-w-xl">
@@ -148,7 +151,7 @@ const SamplePdfPreview: React.FC<SamplePdfPreviewProps> = ({ lang, onOpenSampleM
               <div className="border-t border-line pt-5 space-y-4">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-accent-green mb-2">
-                    Verified Solution — Option ({active.correctKey})
+                    Worked Solution — Option ({active.correctKey})
                   </div>
                   <ol className="space-y-1.5 text-sm text-ink-secondary leading-relaxed list-decimal list-inside">
                     {active.steps[lang].map((step, sIdx) => (

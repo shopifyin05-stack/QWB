@@ -7,16 +7,30 @@ interface MobileStickyBarProps {
 }
 
 const MobileStickyBar: React.FC<MobileStickyBarProps> = ({ lang, onOpenSampleModal }) => {
-  const [visible, setVisible] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 380);
+    const onScroll = () => setPastHero(window.scrollY > 420);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (!visible) return null;
+  // Automatically hide sticky bar when footer is visible so it never overlaps footer links
+  useEffect(() => {
+    const footer = document.getElementById('site-footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!pastHero || footerVisible) return null;
 
   return (
     <div

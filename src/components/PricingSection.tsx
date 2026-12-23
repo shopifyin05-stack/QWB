@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ShieldCheck } from 'lucide-react';
 import {
+  BUSINESS_INFO,
   BankPackage,
   EXAM_SUBJECTS,
   ExamType,
   Language,
-  PACKAGES,
+  PolicyType,
   SUBJECT_META,
   SubjectId,
+  getPackagesForExam,
 } from '../data/qwbData';
 
 interface PricingSectionProps {
@@ -16,6 +18,7 @@ interface PricingSectionProps {
   onExamChange: (exam: ExamType) => void;
   onSelectPackage: (pkg: BankPackage, chosenSubject?: SubjectId) => void;
   onOpenSampleModal: () => void;
+  onOpenPolicy: (policy: PolicyType) => void;
 }
 
 const PricingSection: React.FC<PricingSectionProps> = ({
@@ -24,6 +27,7 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   onExamChange,
   onSelectPackage,
   onOpenSampleModal,
+  onOpenPolicy,
 }) => {
   const subjects = EXAM_SUBJECTS[exam];
   const [singleSubject, setSingleSubject] = useState<SubjectId>(subjects[0]);
@@ -34,22 +38,25 @@ const PricingSection: React.FC<PricingSectionProps> = ({
     }
   }, [exam, singleSubject]);
 
-  const plans = PACKAGES[exam];
+  const plans = getPackagesForExam(exam, singleSubject);
 
   return (
-    <section id="pricing" className="bg-white border-b border-line py-16 sm:py-20">
+    <section
+      id="pricing"
+      className="scroll-mt-20 bg-white border-b border-line py-16 sm:py-20"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-2">
               {lang === 'hinglish'
-                ? 'Simple one-time pricing'
-                : 'Simple, one-time pricing'}
+                ? 'Flat one-time pricing'
+                : 'Flat, one-time pricing'}
             </h2>
             <p className="text-sm text-ink-secondary">
               {lang === 'hinglish'
-                ? 'Koi subscription ya auto-debit nahi. Ek subject try karna ho ya full PCB/PCM bundle lena ho — choose below.'
-                : 'No subscriptions or hidden fees. Start with a single subject or unlock the complete exam bank.'}
+                ? 'Koi fake crossed-out discount, subscription, ya auto-debit nahi. Jo price dikh raha hai wahi final hai.'
+                : 'No inflated strikethrough prices, subscriptions, or hidden checkout charges. What you see is what you pay.'}
             </p>
           </div>
 
@@ -72,7 +79,7 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                 exam === 'jee' ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              JEE Main &amp; Adv
+              JEE Main
             </button>
           </div>
         </div>
@@ -80,21 +87,21 @@ const PricingSection: React.FC<PricingSectionProps> = ({
         {/* 3 Clean Flat Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           {plans.map((pkg) => {
-            const isPopular = Boolean(pkg.highlight);
+            const isHighlighted = Boolean(pkg.highlight);
             return (
               <div
                 key={`${exam}-${pkg.id}`}
                 className={`flex flex-col rounded-lg bg-white p-6 sm:p-7 ${
-                  isPopular ? 'border-2 border-brand' : 'border border-line-strong'
+                  isHighlighted ? 'border-2 border-brand' : 'border border-line-strong'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h3 className="font-display text-lg font-bold text-ink">
                     {pkg.title[lang]}
                   </h3>
-                  {isPopular && (
+                  {pkg.tag && (
                     <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand bg-brand-soft px-2 py-0.5 rounded">
-                      Popular
+                      {pkg.tag[lang]}
                     </span>
                   )}
                 </div>
@@ -106,14 +113,10 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                     <span className="font-display text-3xl sm:text-4xl font-bold text-ink tabular-nums">
                       ₹{pkg.price}
                     </span>
-                    {pkg.originalPrice && (
-                      <span className="text-sm text-ink-muted line-through tabular-nums">
-                        ₹{pkg.originalPrice}
-                      </span>
-                    )}
+                    <span className="text-xs text-ink-muted">one-time</span>
                   </div>
                   <div className="text-xs text-ink-muted mt-1 font-mono tabular-nums">
-                    {pkg.pagesLabel} · {pkg.questionsLabel} · One-time
+                    {pkg.pagesCount} pages · {pkg.questionsCount.toLocaleString('en-IN')} Qs
                   </div>
                 </div>
 
@@ -165,32 +168,57 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                     onSelectPackage(pkg, pkg.id === 'single' ? singleSubject : undefined)
                   }
                   className={`w-full py-2.5 px-4 rounded-md text-sm font-semibold transition-colors ${
-                    isPopular
+                    isHighlighted
                       ? 'bg-brand text-white hover:bg-brand-hover'
                       : 'border border-brand text-brand hover:bg-brand hover:text-white'
                   }`}
                 >
-                  {lang === 'hinglish'
-                    ? `Order PDF — ₹${pkg.price}`
-                    : `Order PDF — ₹${pkg.price}`}
+                  {`Order PDF — ₹${pkg.price}`}
                 </button>
               </div>
             );
           })}
         </div>
 
-        {/* Single Calm Payment Footnote */}
-        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-muted">
-          <p>
-            One-time payment via UPI, GPay, PhonePe, Paytm or Cards · Delivered via link &amp; WhatsApp within 5 minutes.
-          </p>
-          <button
-            type="button"
-            onClick={onOpenSampleModal}
-            className="font-semibold text-brand hover:underline underline-offset-4 self-start sm:self-auto"
-          >
-            {lang === 'hinglish' ? 'Not sure? Read free sample first →' : 'Not sure? Read free sample first →'}
-          </button>
+        {/* Payment Gateway & Written Policy Bar */}
+        <div className="mt-8 border border-line rounded-lg bg-surface-muted/60 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs text-ink-secondary leading-relaxed">
+              <div className="font-semibold text-ink mb-0.5">
+                {BUSINESS_INFO.paymentGateway}
+              </div>
+              <p>
+                {lang === 'hinglish'
+                  ? 'Order confirm karne par WhatsApp verification desk official payment link bhejta hai. Support hours mein 15–30 min delivery.'
+                  : 'Submitting your order opens our WhatsApp verification desk to share the official payment link. Delivery within 15–30 min during support hours.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenPolicy('refund')}
+              className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
+            >
+              Refund Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPolicy('privacy')}
+              className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
+            >
+              Privacy
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSampleModal}
+              className="font-semibold text-ink-secondary hover:text-ink underline underline-offset-4"
+            >
+              {lang === 'hinglish' ? 'Free Sample' : 'Free Sample'}
+            </button>
+          </div>
         </div>
       </div>
     </section>
