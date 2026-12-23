@@ -92,11 +92,6 @@
       ]
     }
   ],
-  "functions": {
-    "app/api/**/*.js": {
-      "maxDuration": 30
-    }
-  },
   "regions": ["bom1"],
   "framework": "vite"
 }
