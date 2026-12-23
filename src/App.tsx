@@ -1,386 +1,93 @@
-import React, { useState, useEffect } from 'react';
-import { GraduationCap, FileText, Shield, Star, CheckCircle, ChevronDown, MessageCircle, TrendingUp, Users, Award } from 'lucide-react';
+import React, { useState } from 'react';
 import Header from './components/Header';
-import PackageSelector from './components/PackageSelector';
+import Hero from './components/Hero';
+import TrustStrip from './components/TrustStrip';
+import Methodology from './components/Methodology';
+import TopicExplorer from './components/TopicExplorer';
+import SamplePdfPreview from './components/SamplePdfPreview';
+import ParentsGuide from './components/ParentsGuide';
+import PricingSection from './components/PricingSection';
+import FaqSection from './components/FaqSection';
+import Footer from './components/Footer';
+import MobileStickyBar from './components/MobileStickyBar';
+import SamplePdfModal from './components/SamplePdfModal';
 import PaymentModal from './components/PaymentModal';
-
-export interface Package {
-  id: string;
-  name: string;
-  price: number;
-  description: string;
-  features: string[];
-}
+import { BankPackage, ExamType, Language, SubjectId } from './data/qwbData';
 
 function App() {
-  const [selectedSemester, setSelectedSemester] = useState<string>('');
-  const [selectedBranch, setSelectedBranch] = useState<string>('');
-  const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
-  const [showPayment, setShowPayment] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [lang, setLang] = useState<Language>('hinglish');
+  const [exam, setExam] = useState<ExamType>('neet');
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<{
+    pkg: BankPackage;
+    subject?: SubjectId;
+  } | null>(null);
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  const semesters = [
-    { id: '1st', name: '1st Semester' },
-    { id: '2nd', name: '2nd Semester' },
-    { id: '3rd', name: '3rd Semester' },
-    { id: '4th', name: '4th Semester' },
-    { id: '5th', name: '5th Semester' },
-    { id: '6th', name: '6th Semester' },
-    { id: '7th', name: '7th Semester' },
-    { id: '8th', name: '8th Semester' },
-    { id: 'yearly', name: 'Yearly Pattern' }
-  ];
-
-  const branches = [
-    { id: 'cse', name: 'Computer Science & Engineering (CSE)' },
-    { id: 'ece', name: 'Electronics & Communication (ECE)' },
-    { id: 'me', name: 'Mechanical Engineering (ME)' },
-    { id: 'ce', name: 'Civil Engineering (CE)' },
-    { id: 'ee', name: 'Electrical Engineering (EE)' },
-    { id: 'che', name: 'Chemical Engineering (CHE)' }
-  ];
-
-  const handlePurchase = (pkg: Package) => {
-    setSelectedPackage(pkg);
-    setShowPayment(true);
+  const handleSelectPackage = (pkg: BankPackage, chosenSubject?: SubjectId) => {
+    setSelectedOrder({ pkg, subject: chosenSubject });
   };
 
-  const handlePaymentClose = () => {
-    setShowPayment(false);
-    setSelectedPackage(null);
+  const scrollToPricing = () => {
+    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/20">
-      <Header />
-      
-      <main className="pt-16 md:pt-20">
-        {/* Hero Section with Premium Design */}
-        <section className={`relative overflow-hidden transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Background Elements */}
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-purple-600/5 to-blue-800/5"></div>
-          <div className="absolute top-0 left-1/4 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-400/10 rounded-full blur-3xl"></div>
-          
-          <div className="relative container mx-auto px-4 py-12 md:py-20">
-            <div className="text-center max-w-4xl mx-auto">
-              {/* Main Heading */}
-              <div className="mb-6">
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 mb-4 leading-tight">
-                  <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent">
-                    QWB Question
-                  </span>
-                  <br />
-                  <span className="text-gray-800">Wala Bank</span>
-                </h1>
-                <div className="w-24 h-1 bg-gradient-to-r from-blue-600 to-purple-600 mx-auto rounded-full mb-6"></div>
-              </div>
-              
-              {/* Subtitle */}
-              <p className="text-xl md:text-2xl text-gray-700 mb-4 font-medium leading-relaxed">
-                Your Trusted Source for AI Premium Guess Papers & Study Materials
-              </p>
-              
-              {/* Trust Indicators */}
-              <div className="flex flex-wrap justify-center items-center gap-4 md:gap-8 mb-8 text-sm md:text-base">
-                <div className="flex items-center space-x-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="font-semibold text-gray-800">Premium Quality Using AI </span>
-                </div>
-                <div className="flex items-center space-x-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                  <span className="font-semibold text-gray-800">70% Accuracy</span>
-                </div>
-                <div className="flex items-center space-x-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
-                  <span className="font-semibold text-gray-800">Instant Access</span>
-                </div>
-              </div>
+    <div className="min-h-screen bg-paper text-navy flex flex-col">
+      <Header lang={lang} onToggleLang={setLang} />
 
-              {/* Social Proof */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                <div className="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                  <Users className="w-8 h-8 text-blue-600 mx-auto mb-3" />
-                  <div className="text-2xl font-bold text-gray-900 mb-1">50,000+</div>
-                  <p className="text-gray-600 font-medium">Trusted Students</p>
-                </div>
-                <div className="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                  <Award className="w-8 h-8 text-purple-600 mx-auto mb-3" />
-                  <div className="text-2xl font-bold text-gray-900 mb-1">70%</div>
-                  <p className="text-gray-600 font-medium">Accuracy Rate</p>
-                </div>
-                <div className="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                  <TrendingUp className="w-8 h-8 text-green-600 mx-auto mb-3" />
-                  <div className="text-2xl font-bold text-gray-900 mb-1">70%</div>
-                  <p className="text-gray-600 font-medium">Success Rate</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+      <main id="main-content" className="flex-1">
+        <Hero
+          lang={lang}
+          exam={exam}
+          onExamChange={setExam}
+          onOpenSampleModal={() => setSampleOpen(true)}
+        />
 
-        {/* Trust Indicators Section */}
-        <section className="py-8 md:py-12">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Shield className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2 text-lg">Verified Content</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">Premium guess papers verified by expert faculty members</p>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Star className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2 text-lg">High Accuracy</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">70% accuracy guarantee based on AI expert analysis</p>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <CheckCircle className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2 text-lg">Instant Download</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">Immediate access to materials after payment confirmation</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <TrustStrip lang={lang} />
 
-        {/* Main Selection Section */}
-        <section className="py-8 md:py-12">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto">
-              <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
-                {/* Header */}
-                <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 text-white p-6 md:p-8">
-                  <div className="text-center">
-                    <GraduationCap className="w-12 h-12 mx-auto mb-4 opacity-90" />
-                    <h2 className="text-2xl md:text-3xl font-bold mb-2">
-                      Select Your Academic Requirements
-                    </h2>
-                    <p className="text-blue-100 text-sm md:text-base">
-                      Choose semester and branch to view premium guess papers
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="p-6 md:p-8 space-y-8">
-                  {/* Semester Selection */}
-                  <div className="space-y-3">
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
-                      📚 Select Semester
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={selectedSemester}
-                        onChange={(e) => setSelectedSemester(e.target.value)}
-                        className="w-full p-4 md:p-5 border-2 border-gray-300 rounded-2xl appearance-none bg-white/90 backdrop-blur-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-200 transition-all text-gray-800 font-semibold text-lg shadow-sm hover:shadow-md"
-                      >
-                        <option value="">-- Choose Your Semester --</option>
-                        {semesters.map((semester) => (
-                          <option key={semester.id} value={semester.id}>
-                            {semester.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 pointer-events-none" />
-                    </div>
-                  </div>
+        <Methodology lang={lang} />
 
-                  {/* Branch Selection */}
-                  {selectedSemester && (
-                    <div className="space-y-3 animate-fadeIn">
-                      <label className="block text-lg font-bold text-gray-800 mb-3">
-                        🎓 Select Branch
-                      </label>
-                      <div className="relative">
-                        <select
-                          value={selectedBranch}
-                          onChange={(e) => setSelectedBranch(e.target.value)}
-                          className="w-full p-4 md:p-5 border-2 border-gray-300 rounded-2xl appearance-none bg-white/90 backdrop-blur-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-200 transition-all text-gray-800 font-semibold text-lg shadow-sm hover:shadow-md"
-                        >
-                          <option value="">-- Choose Your Branch --</option>
-                          {branches.map((branch) => (
-                            <option key={branch.id} value={branch.id}>
-                              {branch.name}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 pointer-events-none" />
-                      </div>
-                    </div>
-                  )}
+        <TopicExplorer lang={lang} exam={exam} onExamChange={setExam} />
 
-                  {/* Package Selection */}
-                  {selectedSemester && selectedBranch && (
-                    <div className="animate-fadeIn">
-                      <PackageSelector 
-                        semester={selectedSemester}
-                        branch={selectedBranch}
-                        onPurchase={handlePurchase}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <SamplePdfPreview
+          lang={lang}
+          onOpenSampleModal={() => setSampleOpen(true)}
+        />
 
-        {/* Features Section */}
-        <section className="py-12 md:py-16 bg-white/50 backdrop-blur-sm">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Why Choose QWB Question Wala Bank?
-              </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Experience the difference with our premium guess papers designed for academic excellence
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <FileText className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2">Premium Guess Papers</h3>
-                <p className="text-gray-600 text-sm">Expertly crafted guess papers with high accuracy</p>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Shield className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2">Verified Content</h3>
-                <p className="text-gray-600 text-sm">All materials verified by expert faculty</p>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Star className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2">High Success Rate</h3>
-                <p className="text-gray-600 text-sm">98% student satisfaction rate</p>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white/50 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
-                <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <CheckCircle className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-800 mb-2">Instant Download</h3>
-                <p className="text-gray-600 text-sm">Immediate access after payment</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ParentsGuide lang={lang} />
 
-        {/* Official Notice */}
-        <section className="py-8 md:py-12">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <div className="bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-600 rounded-2xl shadow-lg p-6 md:p-8">
-                <div className="flex items-start">
-                  <FileText className="w-6 h-6 text-blue-600 mr-4 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800 mb-3">
-                      📢 Official Notice
-                    </h3>
-                    <p className="text-gray-700 leading-relaxed">
-                      QWB – Question Wala Bank provides authentic study materials and premium guess papers for students.
-                      All content is prepared following university guidelines and examination patterns with expert analysis.
-                      For any queries, contact our academic support team.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PricingSection
+          lang={lang}
+          exam={exam}
+          onExamChange={setExam}
+          onSelectPackage={handleSelectPackage}
+          onOpenSampleModal={() => setSampleOpen(true)}
+        />
+
+        <FaqSection lang={lang} />
       </main>
 
-      {/* Enhanced Mobile Footer */}
-      <footer className="bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 text-white mt-16">
-        <div className="container mx-auto px-4 py-8 md:py-12">
-          {/* Main Footer Content */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            {/* Brand Section */}
-            <div className="text-center md:text-left">
-              <h3 className="text-2xl font-bold mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                QWB Question Wala Bank
-              </h3>
-              <p className="text-gray-300 text-sm leading-relaxed mb-4">
-                Your trusted partner for premium guess papers and study materials. 
-                Helping students achieve academic excellence since day one.
-              </p>
-              <div className="flex justify-center md:justify-start space-x-4">
-                <button 
-                  onClick={() => window.open('https://wa.me/8797903378?text=Hello%2C%20I%20need%20help%20with%20study%20materials', '_blank')}
-                  className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full font-semibold transition-all duration-200 flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>WhatsApp Support</span>
-                </button>
-              </div>
-            </div>
-            
-            {/* Quick Links */}
-            <div className="text-center md:text-left">
-              <h4 className="text-lg font-bold mb-4 text-white">Quick Links</h4>
-              <nav className="space-y-2">
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">Home</a>
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">About Us</a>
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">Study Materials</a>
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">Support</a>
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">Privacy Policy</a>
-                <a href="#" className="block text-gray-300 hover:text-white transition-colors text-sm">Terms of Service</a>
-              </nav>
-            </div>
-            
-            {/* Academic Branches */}
-            <div className="text-center md:text-left">
-              <h4 className="text-lg font-bold mb-4 text-white">Engineering Branches</h4>
-              <div className="space-y-2 text-sm">
-                <div className="text-gray-300">Computer Science (CSE)</div>
-                <div className="text-gray-300">Electronics & Communication (ECE)</div>
-                <div className="text-gray-300">Mechanical Engineering (ME)</div>
-                <div className="text-gray-300">Civil Engineering (CE)</div>
-                <div className="text-gray-300">Electrical Engineering (EE)</div>
-                <div className="text-gray-300">Chemical Engineering (CHE)</div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Bottom Footer */}
-          <div className="border-t border-gray-700 pt-6">
-            <div className="text-center text-gray-400 text-sm">
-              <p className="mb-2">
-                © 2025 QWB Question Wala Bank. All rights reserved.
-              </p>
-              <p className="text-xs">
-                📚 Empowering Students • 🎯 Premium Quality • 🚀 Academic Excellence
-              </p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer lang={lang} onOpenSampleModal={() => setSampleOpen(true)} />
 
-      {showPayment && selectedPackage && (
-        <PaymentModal 
-          package={selectedPackage}
-          semester={selectedSemester}
-          branch={selectedBranch}
-          onClose={handlePaymentClose}
-        />
-      )}
+      <MobileStickyBar
+        lang={lang}
+        onOpenSampleModal={() => setSampleOpen(true)}
+      />
+
+      <SamplePdfModal
+        open={sampleOpen}
+        lang={lang}
+        onClose={() => setSampleOpen(false)}
+        onGoToPricing={scrollToPricing}
+      />
+
+      <PaymentModal
+        pkg={selectedOrder?.pkg ?? null}
+        exam={exam}
+        chosenSubject={selectedOrder?.subject}
+        lang={lang}
+        onClose={() => setSelectedOrder(null)}
+      />
     </div>
   );
 }
