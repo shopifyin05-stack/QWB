@@ -8,6 +8,8 @@ import {
   MarkerUnderline,
   SubjectIconTile,
 } from '../components/Icons';
+import { MicroBurst } from '../components/MicroBurst';
+import { triggerHaptic } from '../utils/feedback';
 
 interface FreeSamplePageProps {
   initialExam?: ExamId;
@@ -22,12 +24,15 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
   const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
   const [checked, setChecked] = useState(false);
+  const [burstSeed, setBurstSeed] = useState(0);
 
   const list = SAMPLE_QUESTIONS[exam];
   const current = list[qIndex];
   const isCorrect = checked && selected === current.correctKey;
 
   const switchExam = (next: ExamId) => {
+    if (next === exam) return;
+    triggerHaptic('select');
     setExam(next);
     setQIndex(0);
     setSelected(null);
@@ -36,15 +41,24 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
 
   const handleCheck = () => {
     if (!selected) return;
+    const correct = selected === current.correctKey;
     setChecked(true);
+    if (correct) {
+      triggerHaptic('success');
+      setBurstSeed((s) => s + 1);
+    } else {
+      triggerHaptic('error');
+    }
   };
 
   const handleRetry = () => {
+    triggerHaptic('tap');
     setSelected(null);
     setChecked(false);
   };
 
   const handleNext = () => {
+    triggerHaptic('tap');
     if (qIndex < list.length - 1) {
       setQIndex((i) => i + 1);
       setSelected(null);
@@ -75,20 +89,25 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
             </p>
           </div>
 
-          {/* Segmented NEET UG / JEE Main toggle */}
+          {/* Segmented NEET UG / JEE Main toggle with sliding active pill */}
           <div
             role="group"
             aria-label="Choose exam"
-            className="grid w-full grid-cols-2 overflow-hidden rounded-[10px] border-2 border-ink/60 bg-white md:w-[340px]"
+            className="relative grid w-full grid-cols-2 overflow-hidden rounded-[10px] border-2 border-ink/60 bg-white p-0.5 md:w-[340px]"
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-[7px] bg-action shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.25,0.64,1)]"
+              style={{
+                transform: exam === 'jee' ? 'translateX(100%)' : 'translateX(0%)',
+              }}
+            />
             <button
               type="button"
               aria-pressed={exam === 'neet'}
               onClick={() => switchExam('neet')}
-              className={`min-h-[46px] px-4 text-[1rem] font-extrabold transition ${
-                exam === 'neet'
-                  ? 'bg-action text-white'
-                  : 'bg-white text-ink hover:bg-action-soft'
+              className={`qwb-tap relative z-10 min-h-[44px] rounded-[7px] px-4 text-[1rem] font-extrabold transition-colors duration-200 ${
+                exam === 'neet' ? 'text-white' : 'text-ink hover:text-action'
               }`}
             >
               NEET UG
@@ -97,10 +116,8 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
               type="button"
               aria-pressed={exam === 'jee'}
               onClick={() => switchExam('jee')}
-              className={`min-h-[46px] px-4 text-[1rem] font-extrabold transition ${
-                exam === 'jee'
-                  ? 'bg-action text-white'
-                  : 'bg-white text-ink hover:bg-action-soft'
+              className={`qwb-tap relative z-10 min-h-[44px] rounded-[7px] px-4 text-[1rem] font-extrabold transition-colors duration-200 ${
+                exam === 'jee' ? 'text-white' : 'text-ink hover:text-action'
               }`}
             >
               JEE Main
@@ -146,6 +163,7 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
             </div>
 
             {/* Question prompt */}
+            <div key={current.id} className="qwb-tab-enter">
             <h2 className="mt-5 font-display text-[1.35rem] font-extrabold leading-[1.28] text-ink sm:text-[1.68rem]">
               {current.prompt}
             </h2>
@@ -160,9 +178,9 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
 
                 let cardStyle = 'border-[#B8C6DF] bg-white hover:border-action/70 hover:bg-[#F7FAFF]';
                 if (isThisCorrect) {
-                  cardStyle = 'border-2 border-success-border bg-success-soft';
+                  cardStyle = 'border-2 border-success-border bg-success-soft qwb-pop';
                 } else if (isThisWrong) {
-                  cardStyle = 'border-2 border-danger-border bg-danger-soft';
+                  cardStyle = 'border-2 border-danger-border bg-danger-soft qwb-shake';
                 } else if (isSelected) {
                   cardStyle = 'border-2 border-action bg-action-soft';
                 }
@@ -170,7 +188,7 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                 return (
                   <label
                     key={opt.key}
-                    className={`flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-[12px] border px-4 py-3 transition ${cardStyle}`}
+                    className={`qwb-tap relative flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-[12px] border px-4 py-3 transition ${cardStyle}`}
                   >
                     <span className="flex items-center gap-3.5">
                       <input
@@ -179,13 +197,16 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                         value={opt.key}
                         checked={isSelected}
                         disabled={checked}
-                        onChange={() => setSelected(opt.key)}
+                        onChange={() => {
+                          triggerHaptic('select');
+                          setSelected(opt.key);
+                        }}
                         className="visually-hidden"
                       />
                       {/* Custom crisp accessible radio ring matching Screens 06 & 07 */}
                       <span
                         aria-hidden="true"
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                           isThisCorrect
                             ? 'border-success bg-white'
                             : isThisWrong
@@ -197,7 +218,7 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                       >
                         {(isSelected || isThisCorrect) && (
                           <span
-                            className={`h-3 w-3 rounded-full ${
+                            className={`qwb-pop h-3 w-3 rounded-full ${
                               isThisCorrect
                                 ? 'bg-success'
                                 : isThisWrong
@@ -215,7 +236,14 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                     </span>
 
                     {isThisCorrect && (
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[0.94rem] font-extrabold text-success">
+                      <span className="relative inline-flex shrink-0 items-center gap-1.5 text-[0.94rem] font-extrabold text-success">
+                        {isCorrect && burstSeed > 0 && (
+                          <MicroBurst
+                            triggerKey={burstSeed}
+                            size="sm"
+                            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                          />
+                        )}
                         <CheckGreenBadge size="md" />
                         <span className="hidden sm:inline">Correct</span>
                       </span>
@@ -232,6 +260,7 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                 );
               })}
             </fieldset>
+            </div>
 
             {/* Footer actions inside card */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -303,7 +332,7 @@ export const FreeSamplePage: React.FC<FreeSamplePageProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="mt-4">
+                <div className="qwb-tab-enter mt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display text-[1.22rem] font-extrabold text-ink">
                       {current.solutionHeading}

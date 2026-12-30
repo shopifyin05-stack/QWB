@@ -1,14 +1,25 @@
 import React from 'react';
-import { FileText, Minus, Plus } from 'lucide-react';
+import { Bot, FileText, Minus, Plus } from 'lucide-react';
 import { HOME_FAQS } from '../data/faqs';
+import { PolicySectionId } from '../data/policies';
 import { CheckGreenStroke, MarkerUnderline } from '../components/Icons';
+import { triggerHaptic, useScrollReveal } from '../utils/feedback';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
   onOpenSupport: () => void;
+  onOpenPolicy: (section: PolicySectionId) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  onNavigate,
+  onOpenSupport,
+  onOpenPolicy,
+}) => {
+  const examsReveal = useScrollReveal<HTMLElement>(0.1);
+  const howReveal = useScrollReveal<HTMLElement>(0.1);
+  const faqReveal = useScrollReveal<HTMLElement>(0.1);
+
   return (
     <div className="bg-white">
       {/* Screen 01 & Mobile 13a: Hero Section */}
@@ -16,12 +27,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
         <div className="mx-auto grid max-w-page grid-cols-1 items-end lg:min-h-[490px] lg:grid-cols-12">
           {/* Left column copy */}
           <div className="relative z-10 px-4 pb-6 pt-8 sm:px-6 md:pt-12 lg:col-span-6 lg:px-8 lg:pb-14 lg:pt-14">
-            <div className="flex items-center gap-3 text-[0.86rem] font-extrabold tracking-[0.06em] text-action uppercase sm:text-[0.94rem]">
+            <div
+              className="qwb-stagger-in flex items-center gap-3 text-[0.86rem] font-extrabold tracking-[0.06em] text-action uppercase sm:text-[0.94rem]"
+              style={{ '--stagger': '0ms' } as React.CSSProperties}
+            >
               <span className="inline-block h-[3px] w-7 rounded-full bg-action" aria-hidden="true" />
               <span>NEET UG / JEE MAIN</span>
             </div>
 
-            <h1 className="text-hero mt-4 text-ink">
+            <h1
+              className="qwb-stagger-in text-hero mt-4 text-ink"
+              style={{ '--stagger': '60ms' } as React.CSSProperties}
+            >
               Know what to
               <br />
               <span className="text-action">
@@ -31,21 +48,34 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
             </h1>
 
             {/* Mobile concise copy matching Screen 13a */}
-            <p className="mt-5 max-w-[36ch] text-[1.05rem] leading-[1.5] text-ink-secondary lg:hidden">
-              Practise recurring topics from 10 years of past papers.
+            <p
+              className="qwb-stagger-in mt-5 max-w-[36ch] text-[1.05rem] leading-[1.5] text-ink-secondary lg:hidden"
+              style={{ '--stagger': '120ms' } as React.CSSProperties}
+            >
+              Practise recurring topics from 10 years of past papers with AI-assisted worked
+              solutions.
             </p>
             {/* Desktop full copy matching Screen 01 */}
-            <p className="mt-5 hidden max-w-[40ch] text-[1.22rem] leading-[1.45] text-ink-secondary lg:block">
+            <p
+              className="qwb-stagger-in mt-5 hidden max-w-[40ch] text-[1.22rem] leading-[1.45] text-ink-secondary lg:block"
+              style={{ '--stagger': '120ms' } as React.CSSProperties}
+            >
               Our AI studies 10 years of past papers to help you focus on recurring topics and
               practise with step-by-step solutions.
             </p>
 
             {/* CTAs */}
-            <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-3.5">
+            <div
+              className="qwb-stagger-in mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-3.5"
+              style={{ '--stagger': '180ms' } as React.CSSProperties}
+            >
               <button
                 type="button"
-                onClick={() => onNavigate('/packs')}
-                className="btn-primary w-full sm:w-auto sm:px-6"
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onNavigate('/packs');
+                }}
+                className="btn-primary qwb-cta-sheen w-full sm:w-auto sm:px-6"
               >
                 <span>Explore question banks</span>
                 <span aria-hidden="true">→</span>
@@ -54,7 +84,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
               {/* Desktop outlined secondary button */}
               <button
                 type="button"
-                onClick={() => onNavigate('/sample')}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onNavigate('/sample');
+                }}
                 className="btn-secondary hidden sm:inline-flex"
               >
                 <FileText className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
@@ -64,28 +97,45 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
               {/* Mobile underlined link matching Screen 13a */}
               <button
                 type="button"
-                onClick={() => onNavigate('/sample')}
-                className="mt-0.5 inline-flex min-h-[40px] items-center justify-center text-[1.02rem] font-bold text-action underline decoration-2 underline-offset-4 sm:hidden"
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onNavigate('/sample');
+                }}
+                className="qwb-tap mt-0.5 inline-flex min-h-[42px] items-center justify-center text-[1.02rem] font-bold text-action underline decoration-2 underline-offset-4 sm:hidden"
               >
                 Try a free sample
               </button>
             </div>
 
-            {/* Desktop trust perks */}
-            <div className="mt-6 hidden flex-wrap items-center gap-x-7 gap-y-2 text-[0.98rem] font-medium text-ink sm:flex">
-              <span className="inline-flex items-center gap-2">
-                <CheckGreenStroke className="h-5 w-5" />
-                <span>One-time purchase</span>
+            {/* Trust perks (mobile + desktop) */}
+            <div
+              className="qwb-stagger-in mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.84rem] font-medium text-ink sm:mt-6 sm:justify-start sm:gap-x-7 sm:text-[0.95rem]"
+              style={{ '--stagger': '230ms' } as React.CSSProperties}
+            >
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
+                <CheckGreenStroke className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span>One-time payment</span>
               </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckGreenStroke className="h-5 w-5" />
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
+                <CheckGreenStroke className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span>Instant PDF access</span>
               </span>
+              <button
+                type="button"
+                onClick={() => onOpenPolicy('ai')}
+                className="qwb-tap inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E8] bg-white/90 px-2.5 py-0.5 text-[0.78rem] font-bold text-ink-secondary hover:border-action hover:text-action sm:text-[0.82rem]"
+              >
+                <Bot className="h-3.5 w-3.5 text-action" aria-hidden="true" />
+                <span>AI-assisted · No refunds</span>
+              </button>
             </div>
           </div>
 
           {/* Right column hero students transparent cutout */}
-          <div className="relative flex justify-center px-2 pt-2 lg:col-span-6 lg:justify-end lg:self-end lg:px-0 lg:pt-4">
+          <div
+            className="qwb-stagger-in relative flex justify-center px-2 pt-2 lg:col-span-6 lg:justify-end lg:self-end lg:px-0 lg:pt-4"
+            style={{ '--stagger': '160ms' } as React.CSSProperties}
+          >
             <img
               src="/images/hero-students.png"
               alt="Two students smiling and studying together from a QWB Question Wala Banks book"
@@ -99,13 +149,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
       </section>
 
       {/* Choose your exam (Screen 01 & Mobile 13a) */}
-      <section className="mx-auto max-w-page px-4 py-9 sm:px-6 md:py-12 lg:px-8">
-        <div className="flex items-end justify-between gap-4">
+      <section
+        ref={examsReveal.ref}
+        className="mx-auto max-w-page px-4 py-9 sm:px-6 md:py-12 lg:px-8"
+      >
+        <div
+          className={`qwb-reveal flex items-end justify-between gap-4 ${
+            examsReveal.visible ? 'is-visible' : ''
+          }`}
+        >
           <h2 className="text-section-title text-ink">Choose your exam</h2>
           <button
             type="button"
             onClick={() => onNavigate('/packs')}
-            className="hidden items-center gap-1.5 text-[1rem] font-bold text-action transition hover:underline sm:inline-flex"
+            className="qwb-tap hidden items-center gap-1.5 text-[1rem] font-bold text-action transition hover:underline sm:inline-flex"
           >
             <span>View all packs</span>
             <span aria-hidden="true">→</span>
@@ -117,8 +174,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
           {/* NEET UG */}
           <button
             type="button"
-            onClick={() => onNavigate('/packs/neet-ug-complete')}
-            className="group flex flex-col items-center rounded-[16px] bg-[#DDF6F3] p-3.5 text-center transition hover:shadow-card sm:flex-row sm:items-center sm:gap-5 sm:p-5 sm:text-left lg:gap-7 lg:p-6"
+            onClick={() => {
+              triggerHaptic('tap');
+              onNavigate('/packs/neet-ug-complete');
+            }}
+            style={{ '--reveal-delay': '60ms' } as React.CSSProperties}
+            className={`qwb-reveal qwb-card-tap group flex flex-col items-center rounded-[16px] bg-[#DDF6F3] p-3.5 text-center transition hover:shadow-card sm:flex-row sm:items-center sm:gap-5 sm:p-5 sm:text-left lg:gap-7 lg:p-6 ${
+              examsReveal.visible ? 'is-visible' : ''
+            }`}
           >
             <div className="w-full max-w-[160px] shrink-0 overflow-hidden rounded-[12px] sm:w-[44%] sm:max-w-[235px]">
               <img
@@ -126,13 +189,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
                 alt="NEET UG Question Bank hardcover book"
                 width={446}
                 height={286}
-                className="aspect-[446/286] h-auto w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                className="aspect-[446/286] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
             </div>
             <div className="mt-2.5 flex flex-col sm:mt-0">
               <span className="font-display text-[1.15rem] font-extrabold tracking-[-0.025em] text-ink sm:text-[1.75rem] lg:text-[2.25rem]">
                 NEET UG
-                <span className="ml-1 inline-block text-ink sm:hidden" aria-hidden="true">
+                <span className="ml-1 inline-block text-ink transition-transform duration-200 group-hover:translate-x-1 sm:hidden" aria-hidden="true">
                   →
                 </span>
               </span>
@@ -141,7 +204,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
               </span>
               <span className="mt-3 hidden items-center gap-1.5 text-[1.02rem] font-bold text-action group-hover:underline sm:inline-flex">
                 <span>Explore NEET</span>
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
               </span>
             </div>
           </button>
@@ -149,8 +212,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
           {/* JEE Main */}
           <button
             type="button"
-            onClick={() => onNavigate('/packs/jee-main-complete')}
-            className="group flex flex-col items-center rounded-[16px] bg-[#D9E7FD] p-3.5 text-center transition hover:shadow-card sm:flex-row sm:items-center sm:gap-5 sm:p-5 sm:text-left lg:gap-7 lg:p-6"
+            onClick={() => {
+              triggerHaptic('tap');
+              onNavigate('/packs/jee-main-complete');
+            }}
+            style={{ '--reveal-delay': '130ms' } as React.CSSProperties}
+            className={`qwb-reveal qwb-card-tap group flex flex-col items-center rounded-[16px] bg-[#D9E7FD] p-3.5 text-center transition hover:shadow-card sm:flex-row sm:items-center sm:gap-5 sm:p-5 sm:text-left lg:gap-7 lg:p-6 ${
+              examsReveal.visible ? 'is-visible' : ''
+            }`}
           >
             <div className="w-full max-w-[160px] shrink-0 overflow-hidden rounded-[12px] sm:w-[44%] sm:max-w-[235px]">
               <img
@@ -158,13 +227,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
                 alt="JEE Main Question Bank hardcover book"
                 width={446}
                 height={286}
-                className="aspect-[446/286] h-auto w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                className="aspect-[446/286] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
             </div>
             <div className="mt-2.5 flex flex-col sm:mt-0">
               <span className="font-display text-[1.15rem] font-extrabold tracking-[-0.025em] text-ink sm:text-[1.75rem] lg:text-[2.25rem]">
                 JEE Main
-                <span className="ml-1 inline-block text-ink sm:hidden" aria-hidden="true">
+                <span className="ml-1 inline-block text-ink transition-transform duration-200 group-hover:translate-x-1 sm:hidden" aria-hidden="true">
                   →
                 </span>
               </span>
@@ -173,7 +242,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
               </span>
               <span className="mt-3 hidden items-center gap-1.5 text-[1.02rem] font-bold text-action group-hover:underline sm:inline-flex">
                 <span>Explore JEE</span>
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
               </span>
             </div>
           </button>
@@ -182,7 +251,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
         <button
           type="button"
           onClick={() => onNavigate('/packs')}
-          className="mt-4 inline-flex items-center gap-1.5 text-[0.98rem] font-bold text-action sm:hidden"
+          className="qwb-tap mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[0.98rem] font-bold text-action sm:hidden"
         >
           <span>View all packs</span>
           <span aria-hidden="true">→</span>
@@ -192,16 +261,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
       {/* Screen 02: How QWB works */}
       <section
         id="how-it-works"
+        ref={howReveal.ref}
         className="mx-auto max-w-page scroll-mt-20 border-t border-[#EDF2FA] px-3 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
       >
-        <div className="flex items-end justify-between gap-2 sm:gap-4">
+        <div
+          className={`qwb-reveal flex items-end justify-between gap-2 sm:gap-4 ${
+            howReveal.visible ? 'is-visible' : ''
+          }`}
+        >
           <h2 className="font-display text-[1.45rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[2.5rem] lg:text-[3.625rem]">
             How <MarkerUnderline offsetClass="-bottom-[0.14em]">QWB</MarkerUnderline> works
           </h2>
           <button
             type="button"
             onClick={() => onNavigate('/sample')}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[0.82rem] font-bold text-action transition hover:underline sm:gap-1.5 sm:text-[1.02rem]"
+            className="qwb-tap inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[0.82rem] font-bold text-action transition hover:underline sm:gap-1.5 sm:text-[1.02rem]"
           >
             <span>Try a free sample</span>
             <span aria-hidden="true">→</span>
@@ -210,7 +284,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
 
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 sm:mt-10 sm:gap-2 md:gap-3 lg:gap-5">
           {/* Step 1 */}
-          <article className="flex min-w-0 flex-col items-start text-left">
+          <article
+            style={{ '--reveal-delay': '60ms' } as React.CSSProperties}
+            className={`qwb-reveal flex min-w-0 flex-col items-start text-left ${
+              howReveal.visible ? 'is-visible' : ''
+            }`}
+          >
             <div className="flex h-[68px] w-full items-center justify-center sm:h-[120px] md:h-[168px] lg:h-[200px]">
               <img
                 src="/images/how-step-1.png"
@@ -242,7 +321,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeDasharray="5 7"
-                className="md:[stroke-width:2.4]"
+                className="qwb-dash-march md:[stroke-width:2.4]"
               />
               <path
                 d="M60 10L71 18.5L59 23.5"
@@ -256,7 +335,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
           </div>
 
           {/* Step 2 */}
-          <article className="flex min-w-0 flex-col items-start text-left">
+          <article
+            style={{ '--reveal-delay': '140ms' } as React.CSSProperties}
+            className={`qwb-reveal flex min-w-0 flex-col items-start text-left ${
+              howReveal.visible ? 'is-visible' : ''
+            }`}
+          >
             <div className="flex h-[68px] w-full items-center justify-center sm:h-[120px] md:h-[168px] lg:h-[200px]">
               <img
                 src="/images/how-step-2.png"
@@ -288,7 +372,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeDasharray="5 7"
-                className="md:[stroke-width:2.4]"
+                className="qwb-dash-march md:[stroke-width:2.4]"
               />
               <path
                 d="M60 10L71 18.5L59 23.5"
@@ -302,7 +386,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
           </div>
 
           {/* Step 3 */}
-          <article className="flex min-w-0 flex-col items-start text-left">
+          <article
+            style={{ '--reveal-delay': '220ms' } as React.CSSProperties}
+            className={`qwb-reveal flex min-w-0 flex-col items-start text-left ${
+              howReveal.visible ? 'is-visible' : ''
+            }`}
+          >
             <div className="flex h-[68px] w-full items-center justify-center sm:h-[120px] md:h-[168px] lg:h-[200px]">
               <img
                 src="/images/how-step-3.png"
@@ -323,10 +412,36 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
         </div>
       </section>
 
+      {/* Subtle transparent notice strip */}
+      <section className="mx-auto max-w-page px-4 pb-9 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-3 rounded-[14px] border border-[#CBD5E8] bg-[#F7FAFF] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex items-start gap-2.5 text-[0.86rem] leading-relaxed text-ink-secondary sm:items-center sm:text-[0.92rem]">
+            <Bot className="mt-0.5 h-4 w-4 shrink-0 text-action sm:mt-0" aria-hidden="true" />
+            <span>
+              <strong className="font-bold text-ink">Transparency note:</strong> QWB packs are
+              created using AI, independent of NTA, and sold as{' '}
+              <strong className="font-bold text-ink">final digital PDFs (no returns or refunds)</strong>.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('ai')}
+            className="qwb-tap inline-flex shrink-0 items-center gap-1 self-start text-[0.86rem] font-bold text-action underline underline-offset-4 hover:text-action-hover sm:self-center"
+          >
+            <span>Read policies</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
       {/* Screen 02: Common questions (FAQ) */}
-      <section id="faqs" className="bg-graph-page scroll-mt-20 border-t border-[#DCE6F5] py-12 lg:py-16">
+      <section
+        id="faqs"
+        ref={faqReveal.ref}
+        className="bg-graph-page scroll-mt-20 border-t border-[#DCE6F5] py-12 lg:py-16"
+      >
         <div className="mx-auto grid max-w-page grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-10 lg:px-8">
-          <div className="lg:col-span-4">
+          <div className={`qwb-reveal lg:col-span-4 ${faqReveal.visible ? 'is-visible' : ''}`}>
             <div className="text-[0.84rem] font-extrabold uppercase tracking-[0.06em] text-action">
               FOR STUDENTS &amp; PARENTS
             </div>
@@ -338,7 +453,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
             <button
               type="button"
               onClick={onOpenSupport}
-              className="mt-5 inline-flex items-center gap-2 text-[1.02rem] font-bold text-action transition hover:underline"
+              className="qwb-tap mt-5 inline-flex items-center gap-2 text-[1.02rem] font-bold text-action transition hover:underline"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
                 <path
@@ -361,21 +476,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenSupport })
             </button>
           </div>
 
-          <div className="qwb-accordion overflow-hidden rounded-[16px] border border-[#9FB2D4] bg-white lg:col-span-8">
+          <div
+            style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+            className={`qwb-reveal qwb-accordion overflow-hidden rounded-[16px] border border-[#9FB2D4] bg-white lg:col-span-8 ${
+              faqReveal.visible ? 'is-visible' : ''
+            }`}
+          >
             {HOME_FAQS.map((item, idx) => (
               <details
                 key={item.id}
                 open={item.defaultOpen}
                 className={idx > 0 ? 'border-t border-[#9FB2D4]' : ''}
               >
-                <summary className="flex min-h-[60px] items-center justify-between gap-4 bg-[#F1F6FE] px-5 py-4 text-left font-display text-[1.1rem] font-bold text-ink transition hover:bg-[#E7F0FE] sm:px-6 sm:text-[1.2rem]">
+                <summary className="flex min-h-[60px] items-center justify-between gap-4 bg-[#F1F6FE] px-5 py-4 text-left font-display text-[1.06rem] font-bold text-ink transition hover:bg-[#E7F0FE] sm:px-6 sm:text-[1.18rem]">
                   <span>{item.q}</span>
                   <span className="shrink-0 text-action" aria-hidden="true">
                     <Plus className="acc-icon-plus h-6 w-6" strokeWidth={2.5} />
                     <Minus className="acc-icon-minus h-6 w-6" strokeWidth={2.5} />
                   </span>
                 </summary>
-                <div className="bg-white px-5 py-4 pb-5 text-[1.02rem] leading-relaxed text-ink-secondary sm:px-6 sm:py-5">
+                <div className="bg-white px-5 py-4 pb-5 text-[0.98rem] leading-relaxed text-ink-secondary sm:px-6 sm:py-5 sm:text-[1.02rem]">
                   <p className="max-w-[62ch]">{item.a}</p>
                 </div>
               </details>

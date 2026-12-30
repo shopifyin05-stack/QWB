@@ -9,6 +9,7 @@ import {
   SUPPORT_WHATSAPP_DISPLAY,
 } from '../data/catalog';
 import { SAMPLE_QUESTIONS } from '../data/questions';
+import { getPolicySection, POLICY_SECTIONS, PolicySectionId } from '../data/policies';
 import { PolicyKey } from './SiteFooter';
 import { CheckGreenBadge } from './Icons';
 import { QwbLogo } from './QwbLogo';
@@ -159,9 +160,10 @@ export const ReceiptModal: React.FC<{
               </div>
             </dl>
 
-            <p className="text-[0.82rem] text-ink-muted">
-              Demo receipt for preview. No real payment was collected. Keep your delivery email to
-              sign in and access your library anytime.
+            <p className="text-[0.82rem] leading-relaxed text-ink-muted">
+              AI-assisted independent practice PDF. Not affiliated with NTA. Digital sale — final,
+              non-refundable &amp; non-returnable. Demo receipt for preview (no real payment was
+              collected). Keep your delivery email to access your library anytime.
             </p>
 
             <div className="no-print flex flex-col gap-2.5 sm:flex-row">
@@ -356,112 +358,100 @@ export const SupportModal: React.FC<{
 };
 
 /* ---------- Policy & About Modal ---------- */
-const POLICY_COPY: Record<PolicyKey, { title: string; eyebrow: string; paragraphs: string[] }> = {
-  about: {
-    eyebrow: 'ABOUT QWB',
-    title: 'Question Wala Banks',
-    paragraphs: [
-      'QWB creates clean, focused NEET UG and JEE Main practice PDFs organised around recurring concepts from 10 years of past papers.',
-      'Every pack includes step-by-step worked solutions and clear digital formatting so students can study on a phone, tablet, or printed paper with no subscription lock-in.',
-      'Independent practice material. QWB has no affiliation with the National Testing Agency (NTA) or any official exam body.',
-    ],
-  },
-  refund: {
-    eyebrow: 'POLICY',
-    title: 'Refund policy',
-    paragraphs: [
-      'Because QWB question banks are digital PDF packs delivered instantly into My library after checkout, completed downloads are generally non-refundable.',
-      'If money was deducted twice, a payment stayed pending without unlocking your pack, or a file fails to open, contact support with your order reference and delivery email within 7 days for resolution or a refund.',
-    ],
-  },
-  privacy: {
-    eyebrow: 'POLICY',
-    title: 'Privacy policy',
-    paragraphs: [
-      'We use your email address solely to send your 6-digit verification code, deliver order receipts, and keep your purchased packs accessible in My library.',
-      'Payment card or UPI details are handled by the payment provider and are never stored by QWB. In this design preview, sign-in and library records are stored locally in your browser.',
-    ],
-  },
-  terms: {
-    eyebrow: 'POLICY',
-    title: 'Terms of use',
-    paragraphs: [
-      'Each purchased pack is for personal, non-commercial study and printing by the student or family who bought it. Redistribution or resale is not permitted.',
-      'No exam question bank can guarantee exact questions appearing in future exams. QWB helps students practise recurring concepts based on historical trends.',
-    ],
-  },
-};
-
 export const PolicyModal: React.FC<{
   policy: PolicyKey | null;
   onSelectPolicy: (p: PolicyKey) => void;
+  onOpenFullPage: (section: PolicySectionId) => void;
   onClose: () => void;
-}> = ({ policy, onSelectPolicy, onClose }) => {
+}> = ({ policy, onSelectPolicy, onOpenFullPage, onClose }) => {
   const ref = useNativeModal(Boolean(policy), onClose);
-  const content = policy ? POLICY_COPY[policy] : null;
+  const section = policy ? getPolicySection(policy) : null;
 
   return (
     <dialog
       ref={ref}
       aria-labelledby="policy-title"
       {...({ closedby: 'any' } as Record<string, string>)}
-      className="w-[min(600px,calc(100dvw-1.5rem))] rounded-[16px] bg-white shadow-popover"
+      className="w-[min(640px,calc(100dvw-1.5rem))] rounded-[16px] bg-white shadow-popover"
     >
-      {policy && content && (
-        <div className="rounded-[16px] border border-line bg-white p-6">
+      {policy && section && (
+        <div className="flex max-h-[88dvh] flex-col overflow-hidden rounded-[16px] border border-line bg-white p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-[0.76rem] font-extrabold uppercase tracking-[0.06em] text-action">
-                {content.eyebrow}
+                {section.eyebrow}
               </div>
-              <h1 id="policy-title" className="mt-1 font-display text-[1.5rem] font-extrabold text-ink">
-                {content.title}
+              <h1 id="policy-title" className="mt-1 font-display text-[1.35rem] font-extrabold leading-tight text-ink sm:text-[1.5rem]">
+                {section.title}
               </h1>
             </div>
             <button
               type="button"
               onClick={() => ref.current?.close()}
               aria-label="Close dialog"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-ink hover:bg-action-soft"
+              className="qwb-tap inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink hover:bg-action-soft"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2 border-b border-line-soft pb-3">
-            {(['about', 'refund', 'privacy', 'terms'] as PolicyKey[]).map((key) => (
+          <div className="no-scrollbar mt-4 flex shrink-0 gap-2 overflow-x-auto border-b border-line-soft pb-3">
+            {POLICY_SECTIONS.map((item) => (
               <button
-                key={key}
+                key={item.id}
                 type="button"
-                onClick={() => onSelectPolicy(key)}
-                className={`rounded-lg px-3 py-1.5 text-[0.86rem] font-bold transition ${
-                  key === policy
+                onClick={() => onSelectPolicy(item.id)}
+                className={`qwb-tap shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-[0.84rem] font-bold transition ${
+                  item.id === policy
                     ? 'bg-action text-white'
                     : 'bg-action-soft text-ink hover:bg-[#DDE7FF]'
                 }`}
               >
-                {key === 'about'
-                  ? 'About QWB'
-                  : key === 'refund'
-                    ? 'Refund'
-                    : key === 'privacy'
-                      ? 'Privacy'
-                      : 'Terms'}
+                {item.shortLabel}
               </button>
             ))}
           </div>
 
-          <div className="mt-4 space-y-3.5 text-[0.97rem] leading-relaxed text-ink-secondary">
-            {content.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
+          <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-1 text-[0.94rem] leading-relaxed text-ink-secondary">
+            <ul className="space-y-1.5 rounded-[12px] border border-[#DCE4F2] bg-[#F5F8FF] p-3.5 text-[0.9rem] font-medium text-ink">
+              {section.summaryPoints.map((pt) => (
+                <li key={pt} className="flex items-start gap-2">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-action" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+
+            {section.clauses.slice(0, 3).map((clause) => (
+              <div key={clause.id}>
+                <h2 className="font-display text-[1rem] font-extrabold text-ink">
+                  {clause.heading}
+                </h2>
+                {clause.paragraphs?.map((p, i) => (
+                  <p key={i} className="mt-1.5">
+                    {p}
+                  </p>
+                ))}
+              </div>
             ))}
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-line-soft pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={() => {
+                ref.current?.close();
+                onOpenFullPage(policy);
+              }}
+              className="btn-secondary min-h-[46px] text-[0.92rem]"
+            >
+              <span>Read full policy page</span>
+              <span aria-hidden="true">→</span>
+            </button>
             <button
               type="button"
               onClick={() => ref.current?.close()}
-              className="btn-primary min-w-[120px]"
+              className="btn-primary min-h-[46px] min-w-[120px]"
             >
               Done
             </button>

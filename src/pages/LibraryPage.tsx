@@ -149,7 +149,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
         {/* TAB 1: MY PACKS */}
         {tab === 'packs' && (
-          <div className="mt-6 space-y-5">
+          <div className="qwb-tab-enter mt-6 space-y-5">
             {paidOrders.length === 0 ? (
               <div className="space-y-4">
                 <RecoveryBanner
@@ -291,7 +291,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
         {/* TAB 2: ORDERS & RECEIPTS */}
         {tab === 'orders' && (
-          <div className="mt-6">
+          <div className="qwb-tab-enter mt-6">
             {orders.length === 0 ? (
               <RecoveryBanner
                 stateKey="empty-library"
@@ -359,7 +359,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
         {/* TAB 3: ACCOUNT + Optional Build Guide 02 State Gallery */}
         {tab === 'account' && (
-          <div className="mt-6 space-y-6">
+          <div className="qwb-tab-enter mt-6 space-y-6">
             {user ? (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <form

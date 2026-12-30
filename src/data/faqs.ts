@@ -13,6 +13,16 @@ export const HOME_FAQS: FaqEntry[] = [
     defaultOpen: true,
   },
   {
+    id: 'ai-generated',
+    q: 'Are these questions and solutions created using AI?',
+    a: 'Yes. We are transparent about it: QWB uses Artificial Intelligence (AI) tools to analyse past-paper trends and generate, structure, and explain our practice questions and worked solutions. Because AI can occasionally make errors, please try the free sample first and always cross-check key formulas and facts against official NCERT textbooks and exam notices.',
+  },
+  {
+    id: 'refund-policy',
+    q: 'Can I get a return or refund after buying?',
+    a: 'No. Because QWB packs are instant-access digital PDFs that cannot be returned once unlocked, all completed sales are strictly final — no returns, refunds, cancellations, or exchanges. Only verifiable technical payment failures (such as a duplicate bank debit without access) are reviewed by our support desk within 7 days.',
+  },
+  {
     id: 'one-time',
     q: 'Is this a one-time payment?',
     a: 'Yes. Pay once for any exam or subject pack with no subscription or auto-renewal. Download and print your PDF as many times as you need.',
@@ -33,8 +43,18 @@ export const PACK_FAQS: FaqEntry[] = [
   {
     id: 'pack-solutions',
     q: 'Are step-by-step solutions included inside the PDF?',
-    a: 'Yes. Every single question includes a clear worked solution with formulas, units, and concept notes so you can review mistakes immediately.',
+    a: 'Yes. Every single question includes an AI-assisted worked solution with formulas, units, and concept notes so you can review mistakes immediately. Always verify critical exam concepts with official NCERT textbooks.',
     defaultOpen: true,
+  },
+  {
+    id: 'pack-ai',
+    q: 'Is this pack made with AI?',
+    a: 'Yes. QWB explicitly discloses that questions, topic frequency tags, and worked solutions are compiled and generated with the assistance of Artificial Intelligence. Errors are possible — please try the free sample before purchasing.',
+  },
+  {
+    id: 'pack-refund',
+    q: 'Do you accept returns or refunds?',
+    a: 'No. Digital PDF packs are final sale with strictly no returns, no refunds, no cancellations, and no exchanges once unlocked. Read our full Refund Policy before paying.',
   },
   {
     id: 'pack-expiry',

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bookmark, Lock, Mail } from 'lucide-react';
 import { MarkerUnderline } from '../components/Icons';
 import { RecoveryBanner } from '../components/RecoveryBanner';
+import { triggerHaptic } from '../utils/feedback';
 
 interface AuthPageProps {
   initialEmail?: string;
@@ -36,9 +37,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     e.preventDefault();
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      triggerHaptic('error');
       setEmailError('Please enter a valid email address.');
       return;
     }
+    triggerHaptic('tap');
     setEmailError('');
     setExpiredPreview(false);
     setCode('');
@@ -49,15 +52,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
     if (expiredPreview) {
+      triggerHaptic('error');
       setCodeError('Request a new code before continuing.');
       return;
     }
     const clean = code.replace(/\D/g, '');
     if (clean.length !== 6) {
+      triggerHaptic('error');
       setCodeError('Enter the 6-digit verification code (any 6 digits work in this demo).');
       otpRef.current?.focus();
       return;
     }
+    triggerHaptic('success');
     setCodeError('');
     onVerified(email.trim());
   };
@@ -77,7 +83,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     <div className="bg-graph-page flex min-h-[calc(100dvh-71px)] items-start justify-center px-4 py-6 sm:px-6 md:items-center md:py-10 lg:px-8">
       {/* Mobile dedicated centered layout for verification code matching Screen 14b */}
       {step === 'code' && (
-        <div className="w-full max-w-[420px] py-2 text-center md:hidden">
+        <div className="qwb-tab-enter w-full max-w-[420px] py-2 text-center md:hidden">
           <div className="flex justify-start">
             <button
               type="button"
@@ -153,11 +159,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       className={`flex h-14 flex-1 items-center justify-center rounded-[10px] bg-white font-display text-[1.45rem] font-extrabold text-ink transition ${
                         isActive
                           ? 'border-2 border-action ring-2 ring-action/20'
-                          : 'border border-[#7C8CA8]'
+                          : char
+                            ? 'border-2 border-action/65'
+                            : 'border border-[#7C8CA8]'
                       }`}
                     >
                       {char ? (
-                        char
+                        <span key={`${idx}-${char}`} className="qwb-otp-digit">
+                          {char}
+                        </span>
                       ) : isActive ? (
                         <span className="h-6 w-[2px] animate-pulse bg-action" />
                       ) : null}
@@ -293,7 +303,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   />
                 </div>
                 {emailError && (
-                  <p id="auth-email-err" role="alert" className="mt-2 text-[0.9rem] font-semibold text-danger">
+                  <p id="auth-email-err" role="alert" className="qwb-shake mt-2 text-[0.9rem] font-semibold text-danger">
                     {emailError}
                   </p>
                 )}
@@ -372,11 +382,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                           className={`flex h-16 flex-1 items-center justify-center rounded-[12px] bg-white font-display text-[1.6rem] font-extrabold text-ink transition ${
                             isActive
                               ? 'border-2 border-action ring-2 ring-action/15'
-                              : 'border border-[#7C8CA8]'
+                              : char
+                                ? 'border-2 border-action/65'
+                                : 'border border-[#7C8CA8]'
                           }`}
                         >
                           {char ? (
-                            char
+                            <span key={`${idx}-${char}`} className="qwb-otp-digit">
+                              {char}
+                            </span>
                           ) : isActive ? (
                             <span className="h-7 w-[2.5px] animate-pulse bg-action" />
                           ) : null}

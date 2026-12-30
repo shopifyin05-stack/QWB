@@ -29,6 +29,7 @@ export const MarkerUnderline: React.FC<MarkerUnderlineProps> = ({
           stroke="#FFC928"
           strokeWidth="7.5"
           strokeLinecap="round"
+          className="qwb-marker-path"
         />
       </svg>
     </span>

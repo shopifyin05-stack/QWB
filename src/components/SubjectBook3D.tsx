@@ -71,16 +71,21 @@ export const SubjectBook3D: React.FC<SubjectBook3DProps> = ({
         style={{ background: '#071435' }}
       />
       <div
-        className="relative"
+        className="qwb-float-slow relative"
         style={{
           width: '41%',
           minWidth: '132px',
           maxWidth: '176px',
           aspectRatio: '0.73',
-          transform: 'rotate(-10.5deg) skewY(-2deg)',
-          transformOrigin: 'center center',
         }}
       >
+        <div
+          className="relative h-full w-full"
+          style={{
+            transform: 'rotate(-10.5deg) skewY(-2deg)',
+            transformOrigin: 'center center',
+          }}
+        >
         {/* Left spine bevel */}
         <div
           aria-hidden="true"
@@ -178,6 +183,7 @@ export const SubjectBook3D: React.FC<SubjectBook3DProps> = ({
               </svg>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>

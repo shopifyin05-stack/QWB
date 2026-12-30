@@ -5,6 +5,7 @@ import { CheckGreenBadge, MarkerUnderline, UpiMark } from '../components/Icons';
 import { PolicyKey } from '../components/SiteFooter';
 import { SubjectBook3D } from '../components/SubjectBook3D';
 import { RecoveryBanner } from '../components/RecoveryBanner';
+import { triggerHaptic } from '../utils/feedback';
 
 export type PaymentMethod = 'upi' | 'card' | 'netbanking';
 
@@ -28,15 +29,128 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   initialFailed = false,
 }) => {
   const [method, setMethod] = useState<PaymentMethod>('upi');
+  const [agreed, setAgreed] = useState(false);
+  const [agreeError, setAgreeError] = useState(false);
+  const [shakeTick, setShakeTick] = useState(0);
   const [showFailed, setShowFailed] = useState(initialFailed);
   const [showPending, setShowPending] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) {
+      triggerHaptic('error');
+      setAgreeError(true);
+      setShakeTick((n) => n + 1);
+      return;
+    }
+    triggerHaptic('success');
+    setAgreeError(false);
     setShowFailed(false);
     setShowPending(false);
     onPay(method, 'paid');
   };
+
+  const renderPolicyConsent = (idSuffix: string) => (
+    <div
+      key={`${idSuffix}-${shakeTick}`}
+      className={`rounded-[12px] border p-3.5 text-left transition ${
+        agreeError
+          ? 'qwb-shake border-2 border-danger bg-danger-soft'
+          : agreed
+            ? 'border-action/50 bg-[#F2F6FF]'
+            : 'border-[#CBD5E8] bg-[#F8FAFF]'
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <label
+          htmlFor={`policy-agree-${idSuffix}`}
+          className="qwb-tap relative mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center"
+        >
+          <input
+            id={`policy-agree-${idSuffix}`}
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => {
+              triggerHaptic('select');
+              setAgreed(e.target.checked);
+              if (e.target.checked) setAgreeError(false);
+            }}
+            className="visually-hidden"
+          />
+          <span
+            aria-hidden="true"
+            className={`flex h-5 w-5 items-center justify-center rounded-[6px] border-2 transition ${
+              agreed
+                ? 'border-action bg-action text-white'
+                : agreeError
+                  ? 'border-danger bg-white'
+                  : 'border-[#7E8FA9] bg-white'
+            }`}
+          >
+            {agreed && (
+              <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5">
+                <path
+                  d="M3 8.5L6.4 11.8L13 4.5"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="qwb-check-draw"
+                />
+              </svg>
+            )}
+          </span>
+        </label>
+
+        <div className="text-[0.83rem] leading-relaxed text-ink-secondary">
+          <label htmlFor={`policy-agree-${idSuffix}`} className="cursor-pointer font-medium text-ink">
+            I understand QWB packs are{' '}
+            <strong className="font-bold">AI-assisted digital PDFs</strong> (independent of NTA,
+            may contain errors) and all sales are final with{' '}
+            <strong className="font-bold">no returns or refunds</strong>. I agree to the{' '}
+          </label>
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('ai')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            AI Disclosure
+          </button>
+          ,{' '}
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('refund')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            No Refund Policy
+          </button>
+          ,{' '}
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('privacy')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            Privacy
+          </button>{' '}
+          &amp;{' '}
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('terms')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            Terms
+          </button>
+          .
+        </div>
+      </div>
+
+      {agreeError && (
+        <p role="alert" className="mt-2 pl-9 text-[0.8rem] font-bold text-danger">
+          Please confirm the AI disclosure &amp; no-refund policy to continue.
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="bg-graph-page min-h-[calc(100dvh-71px)] pb-14 pt-5 lg:pt-8">
@@ -44,7 +158,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         <button
           type="button"
           onClick={onBackToPack}
-          className="hidden items-center gap-1.5 text-[1rem] font-bold text-action hover:underline lg:inline-flex"
+          className="qwb-tap hidden items-center gap-1.5 text-[1rem] font-bold text-action hover:underline lg:inline-flex"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
           <span>Back to pack</span>
@@ -71,6 +185,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-7"
         >
           {/* Mobile top compact summary card matching Screen 13c */}
@@ -96,7 +211,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {pack.title}
               </div>
               <div className="text-[0.9rem] text-ink-secondary">
-                {pack.language} {pack.format}
+                {pack.language} {pack.format} · AI-assisted
               </div>
               <div className="mt-1 font-display text-[1.5rem] font-extrabold text-ink tabular-nums">
                 {formatINR(pack.price)}
@@ -192,7 +307,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   return (
                     <label
                       key={opt.id}
-                      className={`flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[12px] px-4 py-3 transition ${
+                      className={`qwb-tap flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[12px] px-4 py-3 transition ${
                         selected
                           ? 'border-2 border-action bg-[#EBF1FF]'
                           : 'border border-[#A4B3CE] bg-white hover:border-action/60'
@@ -203,16 +318,19 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         name="payment-method"
                         value={opt.id}
                         checked={selected}
-                        onChange={() => setMethod(opt.id)}
+                        onChange={() => {
+                          triggerHaptic('select');
+                          setMethod(opt.id);
+                        }}
                         className="visually-hidden"
                       />
                       <span
                         aria-hidden="true"
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                           selected ? 'border-action bg-white' : 'border-[#7E8FA9] bg-white'
                         }`}
                       >
-                        {selected && <span className="h-3 w-3 rounded-full bg-action" />}
+                        {selected && <span className="qwb-pop h-3 w-3 rounded-full bg-action" />}
                       </span>
                       {opt.icon}
                       <span className="flex flex-col">
@@ -236,10 +354,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             </section>
 
-            {/* Mobile total + CTA matching Screen 13c */}
+            {/* Mobile total + mandatory policy consent + CTA matching Screen 13c */}
             <div className="space-y-3 pt-1 lg:hidden">
-              <p className="text-[0.95rem] text-ink-secondary">
-                One-time payment. No subscription.
+              <p className="text-[0.92rem] text-ink-secondary">
+                One-time payment. No subscription. Digital PDF — final sale.
               </p>
               <div className="flex items-center justify-between border-t border-[#CBD5E8] pt-3">
                 <span className="font-display text-[1.4rem] font-extrabold text-ink">Total</span>
@@ -247,12 +365,16 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   {formatINR(pack.price)}
                 </span>
               </div>
-              <button type="submit" className="btn-primary w-full text-[1.08rem]">
+              {renderPolicyConsent('mobile')}
+              <button
+                type="submit"
+                className={`btn-primary w-full text-[1.08rem] ${agreed ? 'qwb-cta-sheen' : ''}`}
+              >
                 <Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
                 <span>Pay {formatINR(pack.price)}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <p className="text-center text-[0.82rem] text-ink-muted">
+              <p className="text-center text-[0.8rem] text-ink-muted">
                 Demo checkout · No real money is collected.
               </p>
             </div>
@@ -308,37 +430,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {formatINR(pack.price)}
               </span>
             </div>
-            <p className="mt-1 text-[0.94rem] text-ink-secondary">
-              One-time payment. No subscription.
+            <p className="mt-1 text-[0.92rem] text-ink-secondary">
+              One-time payment. No subscription. Digital PDF — final sale.
             </p>
 
-            <button type="submit" className="btn-primary mt-5 w-full text-[1.08rem]">
+            <div className="mt-4">{renderPolicyConsent('desktop')}</div>
+
+            <button
+              type="submit"
+              className={`btn-primary mt-4 w-full text-[1.08rem] ${agreed ? 'qwb-cta-sheen' : ''}`}
+            >
               <Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
               <span>Pay {formatINR(pack.price)}</span>
               <span aria-hidden="true">→</span>
             </button>
 
-            <p className="mt-3 text-center text-[0.88rem] text-ink-secondary">
-              By paying, you agree to the{' '}
-              <button
-                type="button"
-                onClick={() => onOpenPolicy('terms')}
-                className="font-bold text-action underline underline-offset-2"
-              >
-                Terms
-              </button>{' '}
-              and{' '}
-              <button
-                type="button"
-                onClick={() => onOpenPolicy('refund')}
-                className="font-bold text-action underline underline-offset-2"
-              >
-                Refund policy
-              </button>
-              .
-            </p>
-
-            <div className="mt-5 flex items-center justify-center gap-2.5 rounded-[12px] bg-teal-tint px-4 py-3.5 text-[0.98rem] font-extrabold text-ink">
+            <div className="mt-5 flex items-center justify-center gap-2.5 rounded-[12px] bg-teal-tint px-4 py-3.5 text-[0.96rem] font-extrabold text-ink">
               <Download className="h-5 w-5 text-ink" strokeWidth={2.3} aria-hidden="true" />
               <span>Download from My library after payment.</span>
             </div>

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bookmark, ChevronRight, FileText, Globe, Layers, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Bookmark, Bot, ChevronRight, FileText, Globe, Layers, Minus, Plus } from 'lucide-react';
 import { formatINR, Pack, SubjectDetail } from '../data/catalog';
 import { PACK_FAQS } from '../data/faqs';
+import { PolicySectionId } from '../data/policies';
 import { CheckGreenStroke, MarkerUnderline, SubjectIconTile } from '../components/Icons';
 import { SubjectBook3D } from '../components/SubjectBook3D';
 import { RecoveryBanner } from '../components/RecoveryBanner';
+import { triggerHaptic } from '../utils/feedback';
 import {
   JeeMathsPagePreview,
   JeeSolutionsPagePreview,
@@ -17,6 +19,7 @@ interface PackDetailPageProps {
   isOwned: boolean;
   onNavigate: (path: string) => void;
   onBuyNow: (pack: Pack) => void;
+  onOpenPolicy: (section: PolicySectionId) => void;
 }
 
 type GalleryIndex = 0 | 1 | 2;
@@ -27,6 +30,7 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
   isOwned,
   onNavigate,
   onBuyNow,
+  onOpenPolicy,
 }) => {
   const [galleryIdx, setGalleryIdx] = useState<GalleryIndex>(0);
   const [tab, setTab] = useState<TabKey>('inside');
@@ -76,7 +80,7 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
   };
 
   return (
-    <div className="bg-white pb-28 lg:pb-16">
+    <div className="bg-white pb-12 lg:pb-16">
       <div className="mx-auto max-w-page px-4 pt-5 sm:px-6 lg:px-8 lg:pt-6">
         {/* Mobile back link matching Screen 13b */}
         <button
@@ -114,7 +118,9 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
                   : 'overflow-y-auto bg-white'
               }`}
             >
-              {renderMainPreview()}
+              <div key={galleryIdx} className="qwb-tab-enter h-full w-full">
+                {renderMainPreview()}
+              </div>
 
               {galleryIdx === 0 && (
                 <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E8]/80 bg-white/95 px-3 py-1.5 text-[0.88rem] font-bold text-ink shadow-sm sm:left-4 sm:top-4 sm:px-3.5 sm:text-[0.96rem]">
@@ -281,6 +287,30 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
                   <Bookmark className="h-4 w-4 text-ink" strokeWidth={2.1} aria-hidden="true" />
                   <span>Available in My library after payment</span>
                 </div>
+
+                {/* Clear upfront AI + No-Refund disclosure */}
+                <div className="flex items-start gap-2 rounded-[12px] border border-[#CBD5E8] bg-[#F7FAFF] px-3.5 py-2.5 text-[0.83rem] leading-relaxed text-ink-secondary">
+                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-action" aria-hidden="true" />
+                  <span>
+                    <strong className="font-bold text-ink">AI-assisted digital PDF.</strong>{' '}
+                    Final sale —{' '}
+                    <button
+                      type="button"
+                      onClick={() => onOpenPolicy('refund')}
+                      className="font-bold text-action underline underline-offset-2"
+                    >
+                      no returns or refunds
+                    </button>
+                    .{' '}
+                    <button
+                      type="button"
+                      onClick={() => onOpenPolicy('ai')}
+                      className="font-bold text-action underline underline-offset-2"
+                    >
+                      AI notice
+                    </button>
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -307,8 +337,11 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setTab(t.id)}
-                  className={`relative min-h-[46px] shrink-0 whitespace-nowrap pb-3 font-display text-[0.94rem] font-extrabold transition sm:text-[1.15rem] ${
+                  onClick={() => {
+                    triggerHaptic('select');
+                    setTab(t.id);
+                  }}
+                  className={`qwb-tap relative min-h-[46px] shrink-0 whitespace-nowrap pb-3 font-display text-[0.94rem] font-extrabold transition sm:text-[1.15rem] ${
                     selected ? 'text-action' : 'text-ink hover:text-action'
                   }`}
                 >
@@ -326,7 +359,7 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
         </div>
 
         {/* Tab content */}
-        <div className="mt-6">
+        <div key={tab} className="qwb-tab-enter mt-6">
           {tab === 'inside' && (
             <div>
               <div
@@ -372,7 +405,7 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
               </div>
 
               {openSubject && (
-                <div className="mt-5 overflow-hidden rounded-[16px] border border-[#CBD5E8] bg-white">
+                <div key={openSubject} className="qwb-tab-enter mt-5 overflow-hidden rounded-[16px] border border-[#CBD5E8] bg-white">
                   {pack.subjects
                     .filter((s) => s.id === openSubject)
                     .map((s) => (
@@ -480,7 +513,7 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
       </div>
 
       {/* Mobile sticky bottom purchase bar matching Screen 13b & Build Guide 01 */}
-      <div className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-[#CBD5E8] bg-white/98 px-4 pt-3 shadow-[0_-4px_20px_rgba(7,20,53,0.08)] backdrop-blur-sm lg:hidden">
+      <div className="qwb-sticky-bar safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-[#CBD5E8] bg-white/95 px-4 pt-3 shadow-[0_-6px_22px_rgba(7,20,53,0.1)] backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-page items-center justify-between gap-4">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-[1.65rem] font-extrabold leading-none text-ink tabular-nums">

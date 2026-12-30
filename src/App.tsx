@@ -18,6 +18,8 @@ import { AuthPage } from './pages/AuthPage';
 import { CheckoutPage, PaymentMethod } from './pages/CheckoutPage';
 import { SuccessPage } from './pages/SuccessPage';
 import { LibraryPage, LibraryTab } from './pages/LibraryPage';
+import { PoliciesPage } from './pages/PoliciesPage';
+import { PolicySectionId } from './data/policies';
 import { buildRealSamplePdfBlob, triggerDownloadBlob } from './utils/pdfDownload';
 
 const STORAGE_KEY = 'qwb-store-v1';
@@ -51,11 +53,21 @@ function makeInitials(emailOrName: string): string {
   return 'AS';
 }
 
+const VALID_POLICY_SECTIONS: PolicySectionId[] = [
+  'ai',
+  'refund',
+  'terms',
+  'privacy',
+  'grievance',
+  'about',
+];
+
 function parseHashRoute(hash: string): {
   route: RouteKey;
   slug?: string;
   scrollId?: string;
   tab?: LibraryTab;
+  policySection?: PolicySectionId;
 } {
   const clean = hash.replace(/^#/, '') || '/';
   const [pathAndQuery, anchor] = clean.split('#');
@@ -78,6 +90,24 @@ function parseHashRoute(hash: string): {
     const tab: LibraryTab = t === 'orders' || t === 'account' ? t : 'packs';
     return { route: 'library', tab };
   }
+  if (path === '/policies' || path === '/policy') {
+    return { route: 'policies', policySection: 'ai' };
+  }
+  if (path.startsWith('/policies/')) {
+    const candidate = path.replace('/policies/', '') as PolicySectionId;
+    return {
+      route: 'policies',
+      policySection: VALID_POLICY_SECTIONS.includes(candidate) ? candidate : 'ai',
+    };
+  }
+  if (path === '/ai-disclosure') return { route: 'policies', policySection: 'ai' };
+  if (path === '/refund' || path === '/refund-policy') {
+    return { route: 'policies', policySection: 'refund' };
+  }
+  if (path === '/terms') return { route: 'policies', policySection: 'terms' };
+  if (path === '/privacy') return { route: 'policies', policySection: 'privacy' };
+  if (path === '/grievance') return { route: 'policies', policySection: 'grievance' };
+  if (path === '/about') return { route: 'policies', policySection: 'about' };
   return { route: 'home' };
 }
 
@@ -90,6 +120,7 @@ const ROUTE_TITLES: Record<RouteKey, string> = {
   checkout: 'Checkout | QWB Question Wala Banks',
   success: 'Payment successful | QWB Question Wala Banks',
   library: 'My library | QWB Question Wala Banks',
+  policies: 'Policies, AI Disclosure & No-Refund Terms | QWB Question Wala Banks',
 };
 
 function App() {
@@ -139,7 +170,7 @@ function App() {
       setTimeout(() => {
         document.getElementById(parsed.scrollId!)?.scrollIntoView({ behavior: 'smooth' });
       }, 60);
-    } else {
+    } else if (parsed.route !== 'policies') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [hash, parsed.route, parsed.slug, parsed.scrollId, activePack.title]);
@@ -251,7 +282,8 @@ function App() {
     parsed.route === 'packs' ||
     parsed.route === 'pack-detail' ||
     parsed.route === 'sample' ||
-    parsed.route === 'library';
+    parsed.route === 'library' ||
+    parsed.route === 'policies';
 
   const latestPaidOrder =
     lastOrder ??
@@ -291,10 +323,12 @@ function App() {
       />
 
       <main id="main-content" className="flex-1">
+        <div key={parsed.route} className="qwb-page-enter">
         {parsed.route === 'home' && (
           <HomePage
             onNavigate={navigate}
             onOpenSupport={() => setSupportOpen(true)}
+            onOpenPolicy={(section) => navigate(`/policies/${section}`)}
           />
         )}
 
@@ -311,6 +345,7 @@ function App() {
             isOwned={ownedSlugs.includes(activePack.slug)}
             onNavigate={navigate}
             onBuyNow={handleBuyNow}
+            onOpenPolicy={(section) => navigate(`/policies/${section}`)}
           />
         )}
 
@@ -376,12 +411,25 @@ function App() {
             onMarkPaid={handleMarkPaid}
           />
         )}
+
+        {parsed.route === 'policies' && (
+          <PoliciesPage
+            initialSection={parsed.policySection || 'ai'}
+            onNavigate={navigate}
+          />
+        )}
+        </div>
       </main>
 
       {showFooter && (
         <SiteFooter
           variant={parsed.route === 'library' ? 'library' : 'home'}
+          extraBottomPad={parsed.route === 'pack-detail'}
           onOpenPolicy={(p) => setActivePolicy(p)}
+          onOpenFullPolicyPage={(section) => {
+            navigate(section ? `/policies/${section}` : '/policies');
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }}
           onOpenSupport={() => setSupportOpen(true)}
         />
       )}
@@ -401,6 +449,10 @@ function App() {
       <PolicyModal
         policy={activePolicy}
         onSelectPolicy={(p) => setActivePolicy(p)}
+        onOpenFullPage={(section) => {
+          navigate(`/policies/${section}`);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
         onClose={() => setActivePolicy(null)}
       />
     </div>

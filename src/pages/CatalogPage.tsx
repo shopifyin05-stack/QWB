@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { ExamId, formatINR, Pack, PACKS } from '../data/catalog';
 import { CheckGreenBadge, MarkerUnderline } from '../components/Icons';
 import { SubjectBook3D } from '../components/SubjectBook3D';
+import { triggerHaptic } from '../utils/feedback';
 
 type FilterMode = 'all' | ExamId;
 type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'questions';
@@ -75,10 +76,13 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   key={opt.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setFilter(opt.id)}
-                  className={`inline-flex min-h-[44px] items-center rounded-[10px] px-5 text-[1rem] font-bold transition ${
+                  onClick={() => {
+                    triggerHaptic('select');
+                    setFilter(opt.id);
+                  }}
+                  className={`qwb-tap inline-flex min-h-[44px] items-center rounded-[10px] px-5 text-[1rem] font-bold transition ${
                     active
-                      ? 'bg-action text-white hover:bg-action-hover'
+                      ? 'bg-action text-white shadow-sm hover:bg-action-hover'
                       : 'border border-[#475569]/55 bg-white text-ink hover:border-ink hover:bg-[#F7F9FE]'
                   }`}
                 >
@@ -104,13 +108,17 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </div>
 
         {/* Responsive Pack Grid (Build Guide 01: 3 cols desktop, 2 cols tablet >=720px, 1 col mobile) */}
-        <div className="mt-7 grid grid-cols-1 gap-6 min-[720px]:grid-cols-2 lg:grid-cols-3">
-          {visiblePacks.map((pack: Pack) => {
+        <div
+          key={`${filter}-${sort}`}
+          className="mt-7 grid grid-cols-1 gap-6 min-[720px]:grid-cols-2 lg:grid-cols-3"
+        >
+          {visiblePacks.map((pack: Pack, idx: number) => {
             const owned = ownedSlugs.includes(pack.slug);
             return (
               <article
                 key={pack.slug}
-                className="group flex flex-col overflow-hidden rounded-[16px] border border-[#B8C6DF] bg-white transition hover:border-action/50 hover:shadow-card"
+                style={{ '--stagger': `${Math.min(idx, 5) * 45}ms` } as React.CSSProperties}
+                className="qwb-stagger-in qwb-card-tap group flex flex-col overflow-hidden rounded-[16px] border border-[#B8C6DF] bg-white transition hover:border-action/50 hover:shadow-card"
               >
                 {/* Cover image frame */}
                 <div

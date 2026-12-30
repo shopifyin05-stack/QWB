@@ -4,6 +4,7 @@ import { formatINR, Pack } from '../data/catalog';
 import { CheckGreenBadge, MarkerUnderline } from '../components/Icons';
 import { OrderRecord } from '../components/Modals';
 import { SubjectBook3D } from '../components/SubjectBook3D';
+import { MicroBurst } from '../components/MicroBurst';
 
 interface SuccessPageProps {
   pack: Pack;
@@ -25,21 +26,38 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
       <div className="w-full max-w-[760px] rounded-[20px] border border-[#C6D4EC] bg-white px-5 py-9 text-center shadow-card sm:px-10 sm:py-11">
         {/* Green check circle with radial starburst matching Screen 11 */}
         <div className="relative mx-auto flex h-24 w-44 items-center justify-center" aria-hidden="true">
+          <MicroBurst
+            triggerKey={order.orderId}
+            size="lg"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          />
           {/* Blue left starburst */}
-          <svg viewBox="0 0 36 36" className="absolute left-3 top-1 h-8 w-8 text-action">
+          <svg
+            viewBox="0 0 36 36"
+            className="qwb-star-pop absolute left-3 top-1 h-8 w-8 text-action"
+            style={{ '--star-delay': '180ms' } as React.CSSProperties}
+          >
             <path d="M18 3V11M18 25V33M3 18H11M25 18H33M7.5 7.5L13 13M23 23L28.5 28.5M28.5 7.5L23 13M13 23L7.5 28.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
           {/* Yellow right starburst */}
-          <svg viewBox="0 0 36 36" className="absolute right-4 top-0 h-8 w-8 text-marker">
+          <svg
+            viewBox="0 0 36 36"
+            className="qwb-star-pop absolute right-4 top-0 h-8 w-8 text-marker"
+            style={{ '--star-delay': '260ms' } as React.CSSProperties}
+          >
             <path d="M18 3V11M18 25V33M3 18H11M25 18H33M7.5 7.5L13 13M23 23L28.5 28.5M28.5 7.5L23 13M13 23L7.5 28.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
           {/* Teal bottom-right starburst */}
-          <svg viewBox="0 0 36 36" className="absolute bottom-0 right-6 h-7 w-7 text-teal">
+          <svg
+            viewBox="0 0 36 36"
+            className="qwb-star-pop absolute bottom-0 right-6 h-7 w-7 text-teal"
+            style={{ '--star-delay': '340ms' } as React.CSSProperties}
+          >
             <path d="M18 4V11M18 25V32M4 18H11M25 18H32M8 8L13 13M23 23L28 28M28 8L23 13M13 23L8 28" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
           {/* Gradient green circle */}
           <div
-            className="flex h-[88px] w-[88px] items-center justify-center rounded-full shadow-md"
+            className="qwb-pop flex h-[88px] w-[88px] items-center justify-center rounded-full shadow-md"
             style={{ background: 'linear-gradient(145deg, #4FE0AA 0%, #1BC47D 60%, #10B16D 100%)' }}
           >
             <svg viewBox="0 0 40 40" fill="none" className="h-12 w-12 text-white">
@@ -49,6 +67,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
                 strokeWidth="4.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                className="qwb-check-draw"
               />
             </svg>
           </div>
@@ -104,6 +123,9 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
 
         <p className="mt-5 text-[1rem] text-ink-secondary">
           Receipt sent to <span className="font-semibold text-ink">{order.email}</span>
+        </p>
+        <p className="mt-1.5 text-[0.78rem] text-ink-muted">
+          AI-assisted independent practice PDF · Final digital sale (no returns or refunds)
         </p>
 
         <div className="mx-auto mt-5 max-w-[650px]">

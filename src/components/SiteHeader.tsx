@@ -11,7 +11,8 @@ export type RouteKey =
   | 'login'
   | 'checkout'
   | 'success'
-  | 'library';
+  | 'library'
+  | 'policies';
 
 export interface AuthUser {
   email: string;
@@ -41,8 +42,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [packsMenuOpen, setPacksMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const packsRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -83,7 +92,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
   if (minimal) {
     return (
-      <header className="sticky top-0 z-40 border-b border-[#E3EAF6] bg-white">
+      <header
+        className={`sticky top-0 z-40 border-b border-[#E3EAF6] transition-[background-color,box-shadow] duration-200 ${
+          scrolled ? 'bg-white/95 shadow-[0_4px_18px_-8px_rgba(7,20,53,0.14)] backdrop-blur-md' : 'bg-white'
+        }`}
+      >
         <div className="mx-auto flex min-h-[70px] max-w-page items-center justify-between px-4 sm:px-6 lg:px-8">
           <a
             href="#/"
@@ -114,7 +127,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const isSampleActive = route === 'sample';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E3EAF6] bg-white">
+    <header
+      className={`sticky top-0 z-40 border-b border-[#E3EAF6] transition-[background-color,box-shadow] duration-200 ${
+        scrolled ? 'bg-white/95 shadow-[0_4px_18px_-8px_rgba(7,20,53,0.14)] backdrop-blur-md' : 'bg-white'
+      }`}
+    >
       <div className="mx-auto flex min-h-[72px] max-w-page items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#/"
@@ -342,7 +359,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <Bookmark className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />
             {ownedCount > 0 && (
               <span
-                className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-success"
+                className="qwb-dot-pulse absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-success"
                 aria-hidden="true"
               />
             )}
@@ -353,7 +370,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-menu"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-ink transition hover:bg-action-soft"
+            className="qwb-tap inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-ink transition hover:bg-action-soft"
           >
             {mobileOpen ? (
               <X className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
@@ -369,7 +386,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         <nav
           id="mobile-site-menu"
           aria-label="Mobile navigation"
-          className="border-t border-[#E3EAF6] bg-white px-4 pb-5 pt-3 shadow-popover lg:hidden"
+          className="qwb-drawer-enter border-t border-[#E3EAF6] bg-white px-4 pb-5 pt-3 shadow-popover lg:hidden"
         >
           <ul className="space-y-1">
             <li>
@@ -487,11 +504,26 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 setMobileOpen(false);
                 onOpenSupport();
               }}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] text-[0.95rem] font-bold text-action hover:bg-action-soft"
+              className="qwb-tap flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] text-[0.95rem] font-bold text-action hover:bg-action-soft"
             >
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span>Need help?</span>
             </button>
+
+            <a
+              href="#/policies"
+              onClick={(e) => {
+                e.preventDefault();
+                go('/policies');
+              }}
+              className={`qwb-tap flex min-h-[40px] w-full items-center justify-center rounded-[10px] text-[0.84rem] font-semibold transition ${
+                route === 'policies'
+                  ? 'bg-action-soft text-action'
+                  : 'text-ink-muted hover:bg-[#F5F8FF] hover:text-ink'
+              }`}
+            >
+              Policies, AI Disclosure &amp; No-Refund Terms
+            </a>
           </div>
         </nav>
       )}
