@@ -103,8 +103,7 @@ export function buildRealSamplePdfBlob(options: {
   });
 
   cmds.push('0.45 0.5 0.6 rg');
-  cmds.push(`BT /F1 7.6 Tf 48 40 Td (AI-assisted independent practice material. Not affiliated with NTA. Verify formulas with official NCERT.) Tj ET`);
-  cmds.push(`BT /F1 7.6 Tf 48 28 Td (Personal study license only - no redistribution/resale. Digital sale: final, no returns or refunds.) Tj ET`);
+  cmds.push(`BT /F1 7.6 Tf 48 36 Td (QWB Question Wala Banks - Independent AI-assisted practice PDF. Not affiliated with NTA. Personal study use; Policy & Terms apply.) Tj ET`);
 
   const content = cmds.join('\n');
   const objects = [

@@ -161,9 +161,9 @@ export const ReceiptModal: React.FC<{
             </dl>
 
             <p className="text-[0.82rem] leading-relaxed text-ink-muted">
-              AI-assisted independent practice PDF. Not affiliated with NTA. Digital sale — final,
-              non-refundable &amp; non-returnable. Demo receipt for preview (no real payment was
-              collected). Keep your delivery email to access your library anytime.
+              Demo receipt for preview (no real payment was collected). Independent digital
+              practice PDF — Terms &amp; Policy apply. Keep your delivery email to sign in and
+              access your library anytime.
             </p>
 
             <div className="no-print flex flex-col gap-2.5 sm:flex-row">

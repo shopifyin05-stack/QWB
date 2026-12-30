@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
-  Ban,
-  Bot,
+  BookOpen,
   ExternalLink,
+  FileText,
+  Info,
   Mail,
   MessageCircle,
   Scale,
@@ -70,21 +70,19 @@ export const PoliciesPage: React.FC<PoliciesPageProps> = ({
   };
 
   const waUrl = buildSupportWhatsAppUrl(
-    'Hello QWB Support, I have a question regarding QWB policies, AI disclosure, or my order.'
+    'Hello QWB Support, I have a question regarding QWB policies or my order.'
   );
 
   const iconForHighlight = (id: PolicySectionId) => {
-    if (id === 'ai') return <Bot className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
-    if (id === 'refund') return <Ban className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
+    if (id === 'ai') return <BookOpen className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
+    if (id === 'refund') return <FileText className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
     if (id === 'terms') return <Scale className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
     return <ShieldCheck className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />;
   };
 
   const toneStyles = {
-    info: 'border-[#B8CEF8] bg-[#F1F6FF] text-action',
-    danger: 'border-danger-border bg-danger-soft text-danger',
-    warning: 'border-[#F0D388] bg-marker-soft text-marker-ink',
-    neutral: 'border-[#BDE7D9] bg-teal-tint text-teal',
+    info: 'border-[#C6D4EC] bg-[#F5F8FF] text-action',
+    neutral: 'border-[#CBD5E8] bg-[#F8FAFC] text-ink-secondary',
   };
 
   return (
@@ -115,15 +113,15 @@ export const PoliciesPage: React.FC<PoliciesPageProps> = ({
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="text-[0.8rem] font-extrabold uppercase tracking-[0.06em] text-action">
-                LEGAL, AI DISCLOSURE &amp; POLICIES · INDIA
+                POLICIES &amp; INFORMATION
               </div>
               <h1 className="text-page-title mt-1 text-ink">
                 Policies &amp;{' '}
                 <MarkerUnderline offsetClass="-bottom-[0.14em]">terms</MarkerUnderline>
               </h1>
               <p className="mt-2.5 max-w-[54ch] text-[1rem] leading-relaxed text-ink-secondary sm:text-[1.12rem]">
-                Everything explained clearly before you buy — how AI helps build QWB packs, our
-                strict no-return / no-refund digital policy, liability limits, and privacy rules.
+                Clear information about how QWB content is prepared, digital PDF delivery, refund
+                policy, terms of use, and privacy.
               </p>
             </div>
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C6D4EC] bg-white px-3.5 py-1.5 text-[0.84rem] font-bold text-ink-secondary">
@@ -312,7 +310,7 @@ export const PoliciesPage: React.FC<PoliciesPageProps> = ({
                   <div
                     className={`mt-4 flex items-start gap-3 rounded-[14px] border p-4 sm:p-5 ${toneStyles[clause.callout.tone]}`}
                   >
-                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                    <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                     <div>
                       <div className="font-display text-[0.98rem] font-extrabold text-ink">
                         {clause.callout.title}

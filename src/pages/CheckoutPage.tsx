@@ -102,37 +102,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </span>
         </label>
 
-        <div className="text-[0.83rem] leading-relaxed text-ink-secondary">
+        <div className="text-[0.84rem] leading-relaxed text-ink-secondary">
           <label htmlFor={`policy-agree-${idSuffix}`} className="cursor-pointer font-medium text-ink">
-            I understand QWB packs are{' '}
-            <strong className="font-bold">AI-assisted digital PDFs</strong> (independent of NTA,
-            may contain errors) and all sales are final with{' '}
-            <strong className="font-bold">no returns or refunds</strong>. I agree to the{' '}
+            I agree to the{' '}
           </label>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy('ai')}
-            className="font-bold text-action underline underline-offset-2"
-          >
-            AI Disclosure
-          </button>
-          ,{' '}
-          <button
-            type="button"
-            onClick={() => onOpenPolicy('refund')}
-            className="font-bold text-action underline underline-offset-2"
-          >
-            No Refund Policy
-          </button>
-          ,{' '}
-          <button
-            type="button"
-            onClick={() => onOpenPolicy('privacy')}
-            className="font-bold text-action underline underline-offset-2"
-          >
-            Privacy
-          </button>{' '}
-          &amp;{' '}
           <button
             type="button"
             onClick={() => onOpenPolicy('terms')}
@@ -140,13 +113,31 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           >
             Terms
           </button>
-          .
+          ,{' '}
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('privacy')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            Privacy Policy
+          </button>
+          , and{' '}
+          <button
+            type="button"
+            onClick={() => onOpenPolicy('ai')}
+            className="font-bold text-action underline underline-offset-2"
+          >
+            Policy
+          </button>{' '}
+          <label htmlFor={`policy-agree-${idSuffix}`} className="cursor-pointer font-medium text-ink">
+            for this digital PDF purchase.
+          </label>
         </div>
       </div>
 
       {agreeError && (
         <p role="alert" className="mt-2 pl-9 text-[0.8rem] font-bold text-danger">
-          Please confirm the AI disclosure &amp; no-refund policy to continue.
+          Please accept the Terms and Policy to continue.
         </p>
       )}
     </div>
@@ -211,7 +202,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {pack.title}
               </div>
               <div className="text-[0.9rem] text-ink-secondary">
-                {pack.language} {pack.format} · AI-assisted
+                {pack.language} {pack.format}
               </div>
               <div className="mt-1 font-display text-[1.5rem] font-extrabold text-ink tabular-nums">
                 {formatINR(pack.price)}
@@ -354,10 +345,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             </section>
 
-            {/* Mobile total + mandatory policy consent + CTA matching Screen 13c */}
+            {/* Mobile total + policy consent + CTA matching Screen 13c */}
             <div className="space-y-3 pt-1 lg:hidden">
-              <p className="text-[0.92rem] text-ink-secondary">
-                One-time payment. No subscription. Digital PDF — final sale.
+              <p className="text-[0.95rem] text-ink-secondary">
+                One-time payment. No subscription.
               </p>
               <div className="flex items-center justify-between border-t border-[#CBD5E8] pt-3">
                 <span className="font-display text-[1.4rem] font-extrabold text-ink">Total</span>
@@ -430,8 +421,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {formatINR(pack.price)}
               </span>
             </div>
-            <p className="mt-1 text-[0.92rem] text-ink-secondary">
-              One-time payment. No subscription. Digital PDF — final sale.
+            <p className="mt-1 text-[0.94rem] text-ink-secondary">
+              One-time payment. No subscription.
             </p>
 
             <div className="mt-4">{renderPolicyConsent('desktop')}</div>

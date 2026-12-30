@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, FileText, Minus, Plus } from 'lucide-react';
+import { FileText, Minus, Plus } from 'lucide-react';
 import { HOME_FAQS } from '../data/faqs';
 import { PolicySectionId } from '../data/policies';
 import { CheckGreenStroke, MarkerUnderline } from '../components/Icons';
@@ -8,13 +8,12 @@ import { triggerHaptic, useScrollReveal } from '../utils/feedback';
 interface HomePageProps {
   onNavigate: (path: string) => void;
   onOpenSupport: () => void;
-  onOpenPolicy: (section: PolicySectionId) => void;
+  onOpenPolicy?: (section: PolicySectionId) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onOpenSupport,
-  onOpenPolicy,
 }) => {
   const examsReveal = useScrollReveal<HTMLElement>(0.1);
   const howReveal = useScrollReveal<HTMLElement>(0.1);
@@ -52,8 +51,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="qwb-stagger-in mt-5 max-w-[36ch] text-[1.05rem] leading-[1.5] text-ink-secondary lg:hidden"
               style={{ '--stagger': '120ms' } as React.CSSProperties}
             >
-              Practise recurring topics from 10 years of past papers with AI-assisted worked
-              solutions.
+              Practise recurring topics from 10 years of past papers.
             </p>
             {/* Desktop full copy matching Screen 01 */}
             <p
@@ -107,27 +105,19 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
             </div>
 
-            {/* Trust perks (mobile + desktop) */}
+            {/* Desktop trust perks */}
             <div
-              className="qwb-stagger-in mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.84rem] font-medium text-ink sm:mt-6 sm:justify-start sm:gap-x-7 sm:text-[0.95rem]"
+              className="qwb-stagger-in mt-6 hidden flex-wrap items-center gap-x-7 gap-y-2 text-[0.98rem] font-medium text-ink sm:flex"
               style={{ '--stagger': '230ms' } as React.CSSProperties}
             >
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <CheckGreenStroke className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>One-time payment</span>
+              <span className="inline-flex items-center gap-2">
+                <CheckGreenStroke className="h-5 w-5" />
+                <span>One-time purchase</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <CheckGreenStroke className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="inline-flex items-center gap-2">
+                <CheckGreenStroke className="h-5 w-5" />
                 <span>Instant PDF access</span>
               </span>
-              <button
-                type="button"
-                onClick={() => onOpenPolicy('ai')}
-                className="qwb-tap inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E8] bg-white/90 px-2.5 py-0.5 text-[0.78rem] font-bold text-ink-secondary hover:border-action hover:text-action sm:text-[0.82rem]"
-              >
-                <Bot className="h-3.5 w-3.5 text-action" aria-hidden="true" />
-                <span>AI-assisted · No refunds</span>
-              </button>
             </div>
           </div>
 
@@ -409,28 +399,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               Work through questions with step-by-step solutions.
             </p>
           </article>
-        </div>
-      </section>
-
-      {/* Subtle transparent notice strip */}
-      <section className="mx-auto max-w-page px-4 pb-9 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 rounded-[14px] border border-[#CBD5E8] bg-[#F7FAFF] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="flex items-start gap-2.5 text-[0.86rem] leading-relaxed text-ink-secondary sm:items-center sm:text-[0.92rem]">
-            <Bot className="mt-0.5 h-4 w-4 shrink-0 text-action sm:mt-0" aria-hidden="true" />
-            <span>
-              <strong className="font-bold text-ink">Transparency note:</strong> QWB packs are
-              created using AI, independent of NTA, and sold as{' '}
-              <strong className="font-bold text-ink">final digital PDFs (no returns or refunds)</strong>.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy('ai')}
-            className="qwb-tap inline-flex shrink-0 items-center gap-1 self-start text-[0.86rem] font-bold text-action underline underline-offset-4 hover:text-action-hover sm:self-center"
-          >
-            <span>Read policies</span>
-            <span aria-hidden="true">→</span>
-          </button>
         </div>
       </section>
 

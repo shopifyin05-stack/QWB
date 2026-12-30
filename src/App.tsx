@@ -120,7 +120,7 @@ const ROUTE_TITLES: Record<RouteKey, string> = {
   checkout: 'Checkout | QWB Question Wala Banks',
   success: 'Payment successful | QWB Question Wala Banks',
   library: 'My library | QWB Question Wala Banks',
-  policies: 'Policies, AI Disclosure & No-Refund Terms | QWB Question Wala Banks',
+  policies: 'Policies & Terms | QWB Question Wala Banks',
 };
 
 function App() {

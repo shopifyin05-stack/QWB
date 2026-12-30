@@ -522,7 +522,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   : 'text-ink-muted hover:bg-[#F5F8FF] hover:text-ink'
               }`}
             >
-              Policies, AI Disclosure &amp; No-Refund Terms
+              Policies &amp; Terms
             </a>
           </div>
         </nav>

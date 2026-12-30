@@ -124,9 +124,6 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
         <p className="mt-5 text-[1rem] text-ink-secondary">
           Receipt sent to <span className="font-semibold text-ink">{order.email}</span>
         </p>
-        <p className="mt-1.5 text-[0.78rem] text-ink-muted">
-          AI-assisted independent practice PDF · Final digital sale (no returns or refunds)
-        </p>
 
         <div className="mx-auto mt-5 max-w-[650px]">
           <button

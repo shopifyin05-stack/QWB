@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bookmark, Bot, ChevronRight, FileText, Globe, Layers, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Bookmark, ChevronRight, FileText, Globe, Layers, Minus, Plus } from 'lucide-react';
 import { formatINR, Pack, SubjectDetail } from '../data/catalog';
 import { PACK_FAQS } from '../data/faqs';
 import { PolicySectionId } from '../data/policies';
@@ -288,29 +288,17 @@ export const PackDetailPage: React.FC<PackDetailPageProps> = ({
                   <span>Available in My library after payment</span>
                 </div>
 
-                {/* Clear upfront AI + No-Refund disclosure */}
-                <div className="flex items-start gap-2 rounded-[12px] border border-[#CBD5E8] bg-[#F7FAFF] px-3.5 py-2.5 text-[0.83rem] leading-relaxed text-ink-secondary">
-                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-action" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold text-ink">AI-assisted digital PDF.</strong>{' '}
-                    Final sale —{' '}
-                    <button
-                      type="button"
-                      onClick={() => onOpenPolicy('refund')}
-                      className="font-bold text-action underline underline-offset-2"
-                    >
-                      no returns or refunds
-                    </button>
-                    .{' '}
-                    <button
-                      type="button"
-                      onClick={() => onOpenPolicy('ai')}
-                      className="font-bold text-action underline underline-offset-2"
-                    >
-                      AI notice
-                    </button>
-                  </span>
-                </div>
+                {/* Quiet policy reference */}
+                <p className="pt-0.5 text-center text-[0.82rem] text-ink-muted lg:text-left">
+                  Digital PDF ·{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenPolicy('ai')}
+                    className="font-semibold text-ink-secondary underline underline-offset-2 hover:text-action"
+                  >
+                    Policy &amp; terms
+                  </button>
+                </p>
               </div>
             )}
           </div>
