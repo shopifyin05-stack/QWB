@@ -1,105 +1,406 @@
-import React, { useState } from 'react';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import TopicExplorer from './components/TopicExplorer';
-import SamplePdfPreview from './components/SamplePdfPreview';
-import TrustAndParents from './components/TrustAndParents';
-import AboutSection from './components/AboutSection';
-import PricingSection from './components/PricingSection';
-import FaqSection from './components/FaqSection';
-import Footer from './components/Footer';
-import MobileStickyBar from './components/MobileStickyBar';
-import SamplePdfModal from './components/SamplePdfModal';
-import PaymentModal from './components/PaymentModal';
-import PolicyModal from './components/PolicyModal';
-import { BankPackage, ExamType, Language, PolicyType, SubjectId } from './data/qwbData';
+import React, { useCallback, useEffect, useState } from 'react';
+import { getPackBySlug, Pack, PACKS } from './data/catalog';
+import { SAMPLE_QUESTIONS } from './data/questions';
+import { AuthUser, RouteKey, SiteHeader } from './components/SiteHeader';
+import { PolicyKey, SiteFooter } from './components/SiteFooter';
+import {
+  OrderRecord,
+  PdfViewerModal,
+  PolicyModal,
+  ReceiptModal,
+  SupportModal,
+} from './components/Modals';
+import { HomePage } from './pages/HomePage';
+import { CatalogPage } from './pages/CatalogPage';
+import { PackDetailPage } from './pages/PackDetailPage';
+import { FreeSamplePage } from './pages/FreeSamplePage';
+import { AuthPage } from './pages/AuthPage';
+import { CheckoutPage, PaymentMethod } from './pages/CheckoutPage';
+import { SuccessPage } from './pages/SuccessPage';
+import { LibraryPage, LibraryTab } from './pages/LibraryPage';
+import { buildRealSamplePdfBlob, triggerDownloadBlob } from './utils/pdfDownload';
+
+const STORAGE_KEY = 'qwb-store-v1';
+
+interface PersistedState {
+  user: AuthUser | null;
+  orders: OrderRecord[];
+}
+
+function loadState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as PersistedState;
+      return {
+        user: parsed.user ?? null,
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { user: null, orders: [] };
+}
+
+function makeInitials(emailOrName: string): string {
+  const base = emailOrName.split('@')[0].replace(/[^a-zA-Z\s]/g, ' ').trim();
+  const parts = base.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  if (parts.length === 1 && parts[0].length >= 2) return parts[0].slice(0, 2).toUpperCase();
+  return 'AS';
+}
+
+function parseHashRoute(hash: string): {
+  route: RouteKey;
+  slug?: string;
+  scrollId?: string;
+  tab?: LibraryTab;
+} {
+  const clean = hash.replace(/^#/, '') || '/';
+  const [pathAndQuery, anchor] = clean.split('#');
+  const [path, query] = (pathAndQuery || '/').split('?');
+  const params = new URLSearchParams(query || '');
+
+  if (path === '/' || path === '') {
+    return { route: 'home', scrollId: anchor || undefined };
+  }
+  if (path === '/packs') return { route: 'packs' };
+  if (path.startsWith('/packs/')) {
+    return { route: 'pack-detail', slug: path.replace('/packs/', '') };
+  }
+  if (path === '/sample') return { route: 'sample' };
+  if (path === '/login') return { route: 'login' };
+  if (path === '/checkout') return { route: 'checkout' };
+  if (path === '/success') return { route: 'success' };
+  if (path === '/library') {
+    const t = params.get('tab');
+    const tab: LibraryTab = t === 'orders' || t === 'account' ? t : 'packs';
+    return { route: 'library', tab };
+  }
+  return { route: 'home' };
+}
+
+const ROUTE_TITLES: Record<RouteKey, string> = {
+  home: 'QWB — Question Wala Banks | Know what to practise next.',
+  packs: 'Question banks | QWB Question Wala Banks',
+  'pack-detail': 'Question bank pack | QWB Question Wala Banks',
+  sample: 'Free sample | QWB Question Wala Banks',
+  login: 'Log in or sign up | QWB Question Wala Banks',
+  checkout: 'Checkout | QWB Question Wala Banks',
+  success: 'Payment successful | QWB Question Wala Banks',
+  library: 'My library | QWB Question Wala Banks',
+};
 
 function App() {
-  const [lang, setLang] = useState<Language>('hinglish');
-  const [exam, setExam] = useState<ExamType>('neet');
-  const [sampleOpen, setSampleOpen] = useState(false);
-  const [activePolicy, setActivePolicy] = useState<PolicyType | null>(null);
-  const [selectedOrder, setSelectedOrder] = useState<{
-    pkg: BankPackage;
-    subject?: SubjectId;
-  } | null>(null);
+  const [persisted, setPersisted] = useState<PersistedState>(() => loadState());
+  const [hash, setHash] = useState<string>(() => window.location.hash || '#/');
+  const [selectedPackSlug, setSelectedPackSlug] = useState<string>('neet-ug-complete');
+  const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
+  const [pendingAuthReturn, setPendingAuthReturn] = useState<string>('/library');
 
-  const handleSelectPackage = (pkg: BankPackage, chosenSubject?: SubjectId) => {
-    setSelectedOrder({ pkg, subject: chosenSubject });
+  // Modals
+  const [receiptOrder, setReceiptOrder] = useState<OrderRecord | null>(null);
+  const [pdfPackSlug, setPdfPackSlug] = useState<string | null>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [activePolicy, setActivePolicy] = useState<PolicyKey | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+    } catch {
+      // ignore storage errors
+    }
+  }, [persisted]);
+
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash || '#/');
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const parsed = parseHashRoute(hash);
+  const activePack: Pack =
+    (parsed.slug && getPackBySlug(parsed.slug)) ||
+    getPackBySlug(selectedPackSlug) ||
+    PACKS[0];
+
+  useEffect(() => {
+    if (parsed.route === 'pack-detail' && parsed.slug && getPackBySlug(parsed.slug)) {
+      setSelectedPackSlug(parsed.slug);
+    }
+    if (parsed.route === 'pack-detail') {
+      document.title = `${activePack.title} | QWB Question Wala Banks`;
+    } else {
+      document.title = ROUTE_TITLES[parsed.route];
+    }
+
+    if (parsed.scrollId) {
+      setTimeout(() => {
+        document.getElementById(parsed.scrollId!)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [hash, parsed.route, parsed.slug, parsed.scrollId, activePack.title]);
+
+  const navigate = useCallback((path: string) => {
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    window.location.hash = `#${normalized}`;
+    setHash(`#${normalized}`);
+  }, []);
+
+  const ownedSlugs = persisted.orders
+    .filter((o) => o.status === 'paid')
+    .map((o) => o.packSlug);
+
+  const handleBuyNow = (pack: Pack) => {
+    setSelectedPackSlug(pack.slug);
+    if (!persisted.user) {
+      setPendingAuthReturn('/checkout');
+      navigate('/login');
+    } else {
+      navigate('/checkout');
+    }
   };
 
-  const scrollToPricing = () => {
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+  const handleVerified = (email: string) => {
+    const nextUser: AuthUser = {
+      email,
+      name: email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      initials: makeInitials(email),
+    };
+    setPersisted((prev) => ({ ...prev, user: nextUser }));
+    navigate(pendingAuthReturn);
   };
+
+  const handlePay = (method: PaymentMethod, outcome: 'paid' | 'pending' | 'failed') => {
+    const buyerEmail = persisted.user?.email || 'student@example.com';
+    const order: OrderRecord = {
+      orderId: `QWB-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`,
+      packSlug: activePack.slug,
+      packTitle: activePack.title,
+      questionsCount: activePack.questionsCount,
+      amount: activePack.price,
+      email: buyerEmail,
+      paymentMethod: method,
+      status: outcome,
+      createdAt: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+    };
+    setPersisted((prev) => ({
+      ...prev,
+      orders: [order, ...prev.orders.filter((o) => o.packSlug !== activePack.slug || outcome !== 'paid')],
+    }));
+    setLastOrder(order);
+    if (outcome === 'paid') {
+      navigate('/success');
+    } else if (outcome === 'pending') {
+      navigate('/library');
+    }
+  };
+
+  const handleMarkPaid = (orderId: string) => {
+    setPersisted((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => (o.orderId === orderId ? { ...o, status: 'paid' } : o)),
+    }));
+  };
+
+  const handleDownloadPdf = (slug: string) => {
+    const pack = getPackBySlug(slug);
+    if (!pack) return;
+    const blob = buildRealSamplePdfBlob({
+      title: pack.title,
+      subtitle: pack.subtitle,
+      examLabel: pack.examLabel,
+      questionsCount: pack.questionsCount,
+      buyerEmail: persisted.user?.email,
+      questions: SAMPLE_QUESTIONS[pack.exam],
+    });
+    triggerDownloadBlob(blob, `${pack.slug}-qwb.pdf`);
+  };
+
+  const handleSignOut = () => {
+    setPersisted((prev) => ({ ...prev, user: null }));
+    navigate('/');
+  };
+
+  const handleUpdateName = (name: string) => {
+    setPersisted((prev) =>
+      prev.user
+        ? {
+            ...prev,
+            user: {
+              ...prev.user,
+              name,
+              initials: makeInitials(name),
+            },
+          }
+        : prev
+    );
+  };
+
+  const isMinimalHeader =
+    parsed.route === 'login' || parsed.route === 'checkout' || parsed.route === 'success';
+  const showFooter =
+    parsed.route === 'home' ||
+    parsed.route === 'packs' ||
+    parsed.route === 'pack-detail' ||
+    parsed.route === 'sample' ||
+    parsed.route === 'library';
+
+  const latestPaidOrder =
+    lastOrder ??
+    persisted.orders.find((o) => o.status === 'paid') ?? {
+      orderId: 'QWB-2026-1042',
+      packSlug: activePack.slug,
+      packTitle: activePack.title,
+      questionsCount: activePack.questionsCount,
+      amount: activePack.price,
+      email: persisted.user?.email || 'student@example.com',
+      paymentMethod: 'upi' as const,
+      status: 'paid' as const,
+      createdAt: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+    };
 
   return (
-    <div className="min-h-screen bg-white text-ink flex flex-col">
-      <Header lang={lang} onToggleLang={setLang} />
+    <div className="flex min-h-dvh flex-col bg-white text-ink">
+      <a href="#main-content" className="visually-hidden fixed left-3 top-3 z-50 rounded-lg bg-action px-4 py-2 font-bold text-white shadow-lg">
+        Skip to main content
+      </a>
+
+      <SiteHeader
+        route={parsed.route}
+        minimal={isMinimalHeader}
+        user={persisted.user}
+        ownedCount={ownedSlugs.length}
+        onNavigate={(path) => {
+          if (path === '/login') setPendingAuthReturn('/library');
+          navigate(path);
+        }}
+        onSignOut={handleSignOut}
+        onOpenSupport={() => setSupportOpen(true)}
+      />
 
       <main id="main-content" className="flex-1">
-        <Hero
-          lang={lang}
-          exam={exam}
-          onExamChange={setExam}
-          onOpenSampleModal={() => setSampleOpen(true)}
-        />
+        {parsed.route === 'home' && (
+          <HomePage
+            onNavigate={navigate}
+            onOpenSupport={() => setSupportOpen(true)}
+          />
+        )}
 
-        <TopicExplorer lang={lang} exam={exam} onExamChange={setExam} />
+        {parsed.route === 'packs' && (
+          <CatalogPage
+            ownedSlugs={ownedSlugs}
+            onNavigate={navigate}
+          />
+        )}
 
-        <SamplePdfPreview
-          lang={lang}
-          onOpenSampleModal={() => setSampleOpen(true)}
-        />
+        {parsed.route === 'pack-detail' && (
+          <PackDetailPage
+            pack={activePack}
+            isOwned={ownedSlugs.includes(activePack.slug)}
+            onNavigate={navigate}
+            onBuyNow={handleBuyNow}
+          />
+        )}
 
-        <TrustAndParents lang={lang} />
+        {parsed.route === 'sample' && (
+          <FreeSamplePage
+            initialExam={activePack.exam}
+            onNavigate={navigate}
+          />
+        )}
 
-        <AboutSection lang={lang} />
+        {parsed.route === 'login' && (
+          <AuthPage
+            initialEmail={persisted.user?.email ?? ''}
+            backLabel={pendingAuthReturn === '/checkout' ? 'Back to pack' : 'Back'}
+            onBack={() =>
+              pendingAuthReturn === '/checkout'
+                ? navigate(`/packs/${activePack.slug}`)
+                : navigate('/')
+            }
+            onVerified={handleVerified}
+          />
+        )}
 
-        <PricingSection
-          lang={lang}
-          exam={exam}
-          onExamChange={setExam}
-          onSelectPackage={handleSelectPackage}
-          onOpenSampleModal={() => setSampleOpen(true)}
-          onOpenPolicy={(policy) => setActivePolicy(policy)}
-        />
+        {parsed.route === 'checkout' && (
+          <CheckoutPage
+            pack={activePack}
+            email={persisted.user?.email || 'student@example.com'}
+            onChangeEmail={() => {
+              setPendingAuthReturn('/checkout');
+              navigate('/login');
+            }}
+            onBackToPack={() => navigate(`/packs/${activePack.slug}`)}
+            onOpenPolicy={(p) => setActivePolicy(p)}
+            onPay={handlePay}
+          />
+        )}
 
-        <FaqSection
-          lang={lang}
-          onOpenPolicy={(policy) => setActivePolicy(policy)}
-        />
+        {parsed.route === 'success' && (
+          <SuccessPage
+            pack={getPackBySlug(latestPaidOrder.packSlug) || activePack}
+            order={latestPaidOrder}
+            onGoToLibrary={() => navigate('/library')}
+            onViewReceipt={() => setReceiptOrder(latestPaidOrder)}
+            onOpenSupport={() => setSupportOpen(true)}
+          />
+        )}
+
+        {parsed.route === 'library' && (
+          <LibraryPage
+            user={persisted.user}
+            orders={persisted.orders}
+            initialTab={parsed.tab}
+            onNavigate={(path) => {
+              if (path === '/login') setPendingAuthReturn('/library');
+              navigate(path);
+            }}
+            onOpenPdf={(slug) => setPdfPackSlug(slug)}
+            onDownloadPdf={handleDownloadPdf}
+            onViewReceipt={(order) => setReceiptOrder(order)}
+            onOpenSupport={() => setSupportOpen(true)}
+            onSignOut={handleSignOut}
+            onUpdateName={handleUpdateName}
+            onMarkPaid={handleMarkPaid}
+          />
+        )}
       </main>
 
-      <Footer
-        lang={lang}
-        onOpenSampleModal={() => setSampleOpen(true)}
-        onOpenPolicy={(policy) => setActivePolicy(policy)}
-      />
+      {showFooter && (
+        <SiteFooter
+          variant={parsed.route === 'library' ? 'library' : 'home'}
+          onOpenPolicy={(p) => setActivePolicy(p)}
+          onOpenSupport={() => setSupportOpen(true)}
+        />
+      )}
 
-      <MobileStickyBar
-        lang={lang}
-        onOpenSampleModal={() => setSampleOpen(true)}
+      {/* Accessible native <dialog> modals */}
+      <ReceiptModal order={receiptOrder} onClose={() => setReceiptOrder(null)} />
+      <PdfViewerModal
+        packSlug={pdfPackSlug}
+        onClose={() => setPdfPackSlug(null)}
+        onDownload={handleDownloadPdf}
       />
-
-      <SamplePdfModal
-        open={sampleOpen}
-        lang={lang}
-        onClose={() => setSampleOpen(false)}
-        onGoToPricing={scrollToPricing}
+      <SupportModal
+        open={supportOpen}
+        contextEmail={persisted.user?.email}
+        onClose={() => setSupportOpen(false)}
       />
-
-      <PaymentModal
-        pkg={selectedOrder?.pkg ?? null}
-        exam={exam}
-        chosenSubject={selectedOrder?.subject}
-        lang={lang}
-        onClose={() => setSelectedOrder(null)}
-        onOpenPolicy={(policy) => setActivePolicy(policy)}
-      />
-
       <PolicyModal
-        activePolicy={activePolicy}
-        onChangePolicy={(policy) => setActivePolicy(policy)}
+        policy={activePolicy}
+        onSelectPolicy={(p) => setActivePolicy(p)}
         onClose={() => setActivePolicy(null)}
       />
     </div>

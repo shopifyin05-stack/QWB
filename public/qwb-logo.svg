@@ -1,10 +1,9 @@
-<svg viewBox="0 0 180 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 212 48" fill="none" xmlns="http://www.w3.org/2000/svg">
   <g transform="translate(2, 4)">
-    <path d="M23.5 2H8.5C5.18629 2 2.5 4.68629 2.5 8V28C2.5 31.3137 5.18629 34 8.5 34H27.5C30.8137 34 33.5 31.3137 33.5 28V12L23.5 2Z" fill="#0D2537"/>
-    <path d="M23.5 2V9C23.5 10.6569 24.8431 12 26.5 12H33.5L23.5 2Z" fill="#254E6E"/>
-    <circle cx="17" cy="19.5" r="6.25" stroke="#FFFFFF" stroke-width="3.1"/>
-    <path d="M20.6 23.1L24.8 27.3" stroke="#FFFFFF" stroke-width="3.1" stroke-linecap="square"/>
+    <path d="M2.5 5.5C9 2 15.5 3.6 21 8.4C26.5 3.6 33 2 39.5 5.5V30.5C33.5 27.9 27.8 28.4 23 31.8L29.5 37.5L18.5 32.2C13 28.6 7.8 28.1 2.5 30.5V5.5Z" fill="#0B40F1" stroke="#0B40F1" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M7.5 9.2C11.8 7.5 16.4 8.6 21 12.2C25.6 8.6 30.2 7.5 34.5 9.2V25.2C30 23.6 25.3 24.4 21 27.5C16.7 24.4 12 23.6 7.5 25.2V9.2Z" fill="#FFFFFF"/>
+    <path d="M21 12.2V27.5" stroke="#0B40F1" stroke-width="2.1" stroke-linecap="round"/>
   </g>
-  <text x="48" y="25" fill="#0D2537" font-family="'Plus Jakarta Sans', Inter, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.8">QWB</text>
-  <text x="49" y="36" fill="#64748B" font-family="Inter, system-ui, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.6">QUESTION BANK</text>
+  <text x="52" y="29" fill="#071435" font-family="Poppins, Inter, system-ui, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.8">QWB</text>
+  <text x="53" y="42" fill="#071435" font-family="Inter, system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.02">Question Wala Banks</text>
 </svg>

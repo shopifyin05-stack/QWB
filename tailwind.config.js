@@ -4,35 +4,72 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          DEFAULT: '#0D2537',
-          hover: '#163A54',
-          soft: '#F1F5F8',
+        ink: {
+          DEFAULT: '#071435',
+          secondary: '#2B3A5E',
+          muted: '#526283',
         },
-        surface: {
-          DEFAULT: '#FFFFFF',
-          muted: '#F6F7F9',
-          subtle: '#EEF0F4',
+        action: {
+          DEFAULT: '#0B40F1',
+          hover: '#0832C4',
+          soft: '#EEF3FF',
+        },
+        marker: {
+          DEFAULT: '#FFC928',
+          soft: '#FFF5D6',
+          ink: '#7C5100',
+        },
+        teal: {
+          DEFAULT: '#007665',
+          hover: '#005F51',
+          tint: '#DDF9F2',
+          grid: '#C9EFE5',
+        },
+        jee: {
+          tint: '#E8F0FF',
+          grid: '#DCE6FB',
+        },
+        bio: {
+          tint: '#ECE8FC',
+        },
+        chem: {
+          tint: '#FFF5D6',
+        },
+        math: {
+          tint: '#ECE9FE',
+        },
+        success: {
+          DEFAULT: '#068A44',
+          bright: '#1BC47D',
+          soft: '#E5FCF2',
+          border: '#6BC295',
+        },
+        danger: {
+          DEFAULT: '#9F1E1E',
+          soft: '#FFF1EF',
+          border: '#F3B8B2',
         },
         line: {
-          DEFAULT: '#E5E7EB',
-          strong: '#D1D5DB',
-        },
-        ink: {
-          DEFAULT: '#0F172A',
-          secondary: '#475569',
-          muted: '#64748B',
-        },
-        accent: {
-          crimson: '#991B1B',
-          green: '#15803D',
-          greenSoft: '#F0FDF4',
+          DEFAULT: '#CBD5E8',
+          soft: '#DCE4F2',
+          grid: '#E5EDF8',
         },
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        math: ['"STIX Two Text"', 'Cambria', '"Times New Roman"', 'Georgia', 'serif'],
+      },
+      borderRadius: {
+        card: '16px',
+        btn: '10px',
+      },
+      maxWidth: {
+        page: '1280px',
+      },
+      boxShadow: {
+        card: '0 2px 12px -2px rgba(7, 20, 53, 0.05)',
+        popover: '0 14px 36px -8px rgba(7, 20, 53, 0.16), 0 2px 8px -2px rgba(7, 20, 53, 0.06)',
       },
     },
   },

@@ -2,38 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --qwb-ink: #071435;
+  --qwb-action: #0b40f1;
+  --qwb-action-hover: #0832c4;
+  --qwb-marker: #ffc928;
+  --qwb-teal: #007665;
+  --qwb-neet-tint: #ddf9f2;
+  --qwb-jee-tint: #e8f0ff;
+  --qwb-border: #cbd5e8;
+  --qwb-grid-line: rgba(182, 204, 238, 0.36);
+  --qwb-mint-grid-line: rgba(112, 204, 178, 0.25);
+  --qwb-blue-grid-line: rgba(255, 255, 255, 0.12);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.75rem;
-    background-color: #FFFFFF;
-    color: #0F172A;
+    scroll-padding-top: 5rem;
+    background-color: #ffffff;
+    color: var(--qwb-ink);
+    font-size: 16px;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.55;
+    line-height: 1.5;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color: var(--qwb-ink);
   }
 
-  h1, h2, h3, h4 {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.025em;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.028em;
+    color: var(--qwb-ink);
   }
 
   :where(a:any-link, button, summary, select, input):focus-visible {
-    outline: 2px solid #0D2537;
+    outline: 3px solid var(--qwb-action);
     outline-offset: 2px;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
+/* Visually hidden accessible utility */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -46,11 +63,236 @@
   white-space: nowrap !important;
 }
 
-/* Native <dialog> modal scroll containment & backdrop */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typography scales matched to Build Guide 01 (max <= 2.5x min for zoom accessibility) */
+.text-hero {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.125rem, 1.35rem + 3.2vw, 4.375rem);
+  line-height: 1.03;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+
+.text-page-title {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.125rem, 1.45rem + 2.2vw, 3.625rem);
+  line-height: 1.06;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.text-section-title {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.625rem, 1.25rem + 1.2vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Exact Graph-Paper Surfaces from Design PDF */
+.bg-graph-white {
+  background-color: #fbfdff;
+  background-image:
+    linear-gradient(to right, var(--qwb-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--qwb-grid-line) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.bg-graph-banner {
+  background-color: #f4f9ff;
+  background-image:
+    linear-gradient(to right, rgba(169, 198, 238, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(169, 198, 238, 0.34) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-graph-page {
+  background-color: #f3fbff;
+  background-image:
+    linear-gradient(to right, rgba(173, 208, 236, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(173, 208, 236, 0.34) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-graph-mint {
+  background-color: #eefcf7;
+  background-image:
+    linear-gradient(to right, var(--qwb-mint-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--qwb-mint-grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-graph-neet-soft {
+  background-color: #ddf9f2;
+  background-image:
+    linear-gradient(to right, rgba(0, 118, 101, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 118, 101, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-graph-jee-soft {
+  background-color: #e8f0ff;
+  background-image:
+    linear-gradient(to right, rgba(11, 64, 241, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 64, 241, 0.075) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-graph-blue {
+  background: radial-gradient(circle at 24% 18%, #1552ff 0%, #0b40f1 52%, #0733c7 100%);
+  position: relative;
+}
+
+.bg-graph-blue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--qwb-blue-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--qwb-blue-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@layer components {
+  /* Primary & Secondary Action Buttons (Build Guide 01: 10px radius, 50px min action height) */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 50px;
+    padding: 0.7rem 1.375rem;
+    border-radius: 10px;
+    background-color: var(--qwb-action);
+    color: #ffffff;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qwb-action-hover);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 50px;
+    padding: 0.7rem 1.375rem;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: var(--qwb-ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    border: 1.5px solid #96a4bf;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--qwb-ink);
+    background-color: #f6f8fd;
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-outline-blue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 50px;
+    padding: 0.7rem 1.375rem;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: var(--qwb-action);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    border: 1.5px solid var(--qwb-action);
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+  }
+
+  .btn-outline-blue:hover {
+    background-color: #eef3ff;
+  }
+}
+
+/* Native Accordion (<details>) matching Modern Web Guidance */
+.qwb-accordion details summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.qwb-accordion details summary::-webkit-details-marker {
+  display: none;
+}
+
+.qwb-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+}
+
+.qwb-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qwb-accordion details::details-content {
+    transition: block-size 0.24s ease-in-out, content-visibility 0.24s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.qwb-accordion .acc-icon-minus {
+  display: none;
+}
+
+.qwb-accordion details[open] .acc-icon-plus {
+  display: none;
+}
+
+.qwb-accordion details[open] .acc-icon-minus {
+  display: block;
+}
+
+/* Native Popover Fallback & Styling */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Native <dialog> modal scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
-  max-height: min(92dvh, 860px);
+  max-height: min(92dvh, 880px);
   max-width: calc(100dvw - 1.5rem);
   border: 0;
   padding: 0;
@@ -58,93 +300,74 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(2px);
+  background-color: rgba(7, 20, 53, 0.56);
+  backdrop-filter: blur(2.5px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Minimal hairline accordion */
-.faq-list details summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.faq-list details summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-list details .faq-plus {
-  transition: transform 0.18s ease;
-}
-
-.faq-list details[open] .faq-plus {
-  transform: rotate(45deg);
-}
-
-.faq-list details::details-content {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  contain: layout;
-}
-
-.faq-list details:not([open])::details-content {
-  block-size: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .faq-list details::details-content {
-    transition: block-size 0.22s ease, content-visibility 0.22s ease;
-    transition-behavior: allow-discrete;
-  }
-}
-
-/* Underline tabs (WCAG 1.4.1 safe) */
-.underline-tab {
-  position: relative;
-}
-
-.underline-tab[aria-selected='true']::after,
-.underline-tab[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px 0;
-  border-block-end: 2px solid #0D2537;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
+/* Safe-area bottom bar padding for mobile sticky purchase bar */
 .safe-pb {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Print view for Sample PDF Modal */
+/* Crisp textbook math fraction rendering */
+.math-display {
+  font-family: 'STIX Two Text', Cambria, 'Times New Roman', Georgia, serif;
+  font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.65rem);
+  line-height: 1.4;
+  color: var(--qwb-ink);
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline: 0.2em;
+  line-height: 1.05;
+}
+
+.math-frac > span:first-child {
+  padding-inline: 0.28em;
+  padding-block-end: 0.1em;
+  border-block-end: 1.6px solid currentColor;
+}
+
+.math-frac > span:last-child {
+  padding-inline: 0.28em;
+  padding-block-start: 0.1em;
+}
+
+/* Print layout for printable receipt / PDF preview */
 @media print {
   body * {
     visibility: hidden;
   }
-  .printable-sample,
-  .printable-sample * {
+  .printable-area,
+  .printable-area * {
     visibility: visible;
   }
-  .printable-sample {
+  .printable-area {
     position: absolute;
     inset: 0;
-    width: 100%;
+    width: 100% !important;
     max-width: none !important;
     max-height: none !important;
     overflow: visible !important;
     box-shadow: none !important;
-    border: none !important;
+    border: 0 !important;
     background: #ffffff !important;
   }
   .no-print {
     display: none !important;
+  }
+}
+
+/* Coarse pointer tap target safety */
+@media (pointer: coarse) {
+  .touch-target {
+    min-block-size: 48px;
+    min-inline-size: 48px;
   }
 }
